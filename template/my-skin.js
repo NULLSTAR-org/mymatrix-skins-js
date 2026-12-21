@@ -1,9 +1,11 @@
 /**
  * My skin: say in a sentence or two what the picture shows and what moves in it.
  *
- * Copy this file to skins/<your-id>.js (lowercase, digits and dashes: the file name is the skin's id), change
- * the settings below, draw your scene, then `npm run preview` to look at it and `npm run check` before a pull
- * request.
+ * Start a skin with `npm run new -- <your-id> "your label"`: it copies this file to skins/<your-id>.js. Change
+ * the settings below, draw your scene, `npm run preview` to look at it and `npm run check` before a pull
+ * request. New to canvas drawing? The lessons in learn/ go step by step (LEARN.md).
+ *
+ * A skin may only draw on `ctx` (no window, document, fetch, timers, storage or other imports): SECURITY.md.
  */
 
 import { rng, TAU, skyGradient, makeStars, drawStars, glow, wrap } from './scene-kit.js';

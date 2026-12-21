@@ -1,5 +1,5 @@
 /**
- * Small drawing helpers shared by the skin scenes (desktop/skins/<id>.js).
+ * Small drawing helpers shared by the skins (skins/<id>.js) and the lessons (learn/).
  * Scenes draw in CSS pixels on a 2D canvas and paint the whole picture every frame.
  */
 

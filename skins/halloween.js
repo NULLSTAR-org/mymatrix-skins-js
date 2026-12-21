@@ -6,7 +6,7 @@
 
 import { rng, TAU, skyGradient, makeStars, drawStars, makeHills, fillHills, hillY, glow, wrap } from './scene-kit.js';
 
-/** What the studio shows for this skin (core/skins.js is generated from it: `make skins`). */
+/** What the studio on mymatrix.fun shows for this skin, and the look it sets in one click. */
 export const skin = {
     order: 10,
     label: 'halloween',
@@ -289,7 +289,7 @@ export default {
                 }
 
                 // Lightning, rarely: a pale flash that fades over a few frames.
-                if (flash <= 0 && Math.random() < 0.0015) flash = 1;
+                if (flash <= 0 && random() < 0.0015) flash = 1;
                 if (flash > 0) {
                     ctx.fillStyle = `rgba(220, 210, 255, ${0.22 * flash})`;
                     ctx.fillRect(0, 0, width, height);

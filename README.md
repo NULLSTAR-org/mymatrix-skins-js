@@ -1,11 +1,62 @@
 # mymatrix skins
 
-The skins of [mymatrix.fun](https://mymatrix.fun), where anyone builds a desktop of their own and publishes it at
-`mymatrix.fun/@<name>`. A **skin** gives that desktop a whole look in one click: an animated wallpaper, a color
-palette and a font. After that, people can still change every setting on its own.
+Learn to draw animated wallpapers with code, and see yours on real desktops.
 
-Each skin is **one JavaScript file** in [`skins/`](skins). No build step and no dependencies: plain ES modules
-drawing on a `<canvas>`.
+[mymatrix.fun](https://mymatrix.fun) is a site where anyone builds a desktop of their own and publishes it at
+`mymatrix.fun/@<name>`. A **skin** gives that desktop a whole look in one click: an animated wallpaper, a color
+palette and a font. Every skin on mymatrix.fun lives here, as **one JavaScript file**, and anyone can make one.
+
+You don't need to know canvas drawing to start. Six short lessons take you from a single colored rectangle to a
+lighthouse sweeping its beam over a moving sea. Then you make your own skin and send it in.
+
+No build step, no dependencies, nothing to install but [Node](https://nodejs.org) 20 or later.
+
+> [!WARNING]
+> **A skin is code, and it runs on other people's screens.** Every skin runs inside mymatrix.fun pages, next to
+> people's signed-in accounts. So a skin may only draw on the canvas it is given, nothing else, and every skin is
+> checked before it ships:
+>
+> 1. **Every pull request runs `npm run check` automatically.** It scans the code as text, before running any of
+>    it, for anything that isn't drawing (the page, the network, storage, timers, `eval`, hidden code). Then it
+>    checks the settings and draws 600 frames at desktop and phone size.
+> 2. **A maintainer reads every line** before merging. A passing check is not enough on its own.
+>    For a skin to go live on mymatrix.fun, a maintainer must approve and merge it.
+> 3. **mymatrix.fun checks every skin again before it goes live.** The mymatrix team runs the same safety scan and
+>    tests on its side before a skin is loaded, and only then ships it.
+>
+> Read [SECURITY.md](SECURITY.md) for the full rules and how to report a problem privately. And a tip for
+> anywhere on the internet: never paste code you don't understand into a page, a console or a terminal.
+
+## Start here: your first skin in 15 minutes
+
+```sh
+git clone https://github.com/NULLSTAR-org/mymatrix-skins.git
+cd mymatrix-skins
+npm run preview
+```
+
+Open http://localhost:8077 and pick **lesson 1** in the list. Then open `learn/01-first-paint.js` in your editor,
+change a color, save, and reload the page. That's the whole loop: **edit, save, reload**.
+
+Work through the lessons in order. Each one is a complete, working skin that adds one new idea, with comments
+explaining every line. [LEARN.md](LEARN.md) walks through them and has a cheat sheet of canvas drawing.
+
+| lesson | you learn | it draws |
+|---|---|---|
+| [1. first paint](learn/01-first-paint.js) | the screen's coordinates, colors, rectangles | a sky and the ground |
+| [2. shapes](learn/02-shapes-and-color.js) | gradients, circles, hills, seeded randomness | a moon over the hills |
+| [3. motion](learn/03-make-it-move.js) | the `frame` number, `Math.sin`, looping across | a rising moon, a drifting cloud |
+| [4. many things](learn/04-lots-of-things.js) | arrays made once in `create`, loops in `draw` | snowfall |
+| [5. depth](learn/05-depth-and-glow.js) | layers at different speeds, shapes point by point, glow | mountains at dusk |
+| [6. make it yours](learn/06-make-it-yours.js) | putting it together, what makes a skin good | a lighthouse by the sea |
+
+When you're ready:
+
+```sh
+npm run new -- rainy-paris "rainy paris"   # makes skins/rainy-paris.js from the template
+```
+
+## The skins
 
 | skin | wallpaper | skin | wallpaper |
 |---|---|---|---|
@@ -18,9 +69,10 @@ drawing on a `<canvas>`.
 | the Matrix | red pill or blue pill | lady gaga | disco ball and lightning |
 | zombies | zombie night | dune | desert planet |
 
-To see them all move, run `npm run preview` (see [Preview](#preview)).
+Run `npm run preview` to see them all move. Reading them is the best next step after the lessons: `apod.js` and
+`red-pill.js` are short, `tokyo.js` and `san-francisco.js` are rich.
 
-## How it works
+## How a skin works
 
 A skin file has two parts:
 
@@ -29,19 +81,19 @@ import { rng, TAU, glow } from './scene-kit.js';
 
 // 1. Settings: what the studio shows, and the look the skin sets.
 export const skin = {
-    order: 1000,                  // its place in the studio's list (lower first)
-    label: 'my skin',             // the button's name (up to 24 characters)
+    order: 1000,                    // its place in the studio's list (lower first)
+    label: 'my skin',               // the button's name (up to 24 characters)
     wallpaper: 'my animated scene', // the wallpaper's name (up to 40 characters)
-    font: 'modern',               // nunito | mono | pixel | serif | modern | hand
+    font: 'modern',                 // nunito | mono | pixel | serif | modern | hand
     palette: { bg: '#0B1020', bg2: '#16213E', surface: '#141B33', text: '#DDE6FF', accent: '#5EA9FF', accent2: '#F687B3' },
 };
 
 // 2. The scene: the animated wallpaper.
 export default {
-    create({ width, height }) {   // on start and on every resize, in css pixels
+    create({ width, height }) {     // on start and on every resize, in css pixels
         // place things and pick random values here, once
         return {
-            draw(ctx, frame) {    // about 60 times a second: paint the WHOLE picture
+            draw(ctx, frame) {      // about 60 times a second: paint the WHOLE picture
                 // ...
             },
         };
@@ -49,22 +101,19 @@ export default {
 };
 ```
 
-**The file name is the skin's id** (`skins/my-skin.js` → `my-skin`). People's saved desktops store that id, so
-never rename a skin once it is published.
+**The file name is the skin's id** (`skins/my-skin.js` is `my-skin`). People's saved desktops store that id, so
+a skin is never renamed once it is published.
 
-How mymatrix runs a skin:
+How mymatrix runs it:
 
-- **One file at a time.** mymatrix keeps a small generated list of every skin's settings. The drawing code loads
-  only when a desktop actually shows that skin.
-- **`create({ width, height })`** runs when the wallpaper starts and again on every resize. Sizes are in css
-  pixels. mymatrix has already scaled the canvas for the screen's pixel density (at most 2×), so you never deal
-  with device pixels.
-- **`draw(ctx, frame)`** paints the whole picture every frame. `frame` counts up from 1. Use it for all motion
-  (`Math.sin(frame * 0.02)`), not the clock, so the scene runs the same on every machine. mymatrix saves and
-  restores the context around each call.
+- **`create({ width, height })`** runs when the wallpaper starts and again on every resize, with sizes in css
+  pixels. The canvas is already scaled for the screen's pixel density, so you never deal with device pixels.
+- **`draw(ctx, frame)`** paints the whole picture every frame. `frame` counts up from 1. Use it for all motion,
+  never the clock, so the scene runs the same on every machine.
 - **Reduced motion.** When someone asks their system for less motion, mymatrix calls `draw` once, with
-  `frame = 420`, and shows that still picture. So make frame 420 look good, with the moving things on screen.
-- **Hidden tabs** do not draw. The scene stops for good once its desktop leaves the page.
+  `frame = 420`, and shows that still picture. So frame 420 must look finished.
+- **One file at a time.** mymatrix only loads a skin's drawing code when a desktop shows it. Hidden tabs don't
+  draw.
 - **Palette.** The windows, text and buttons sit on top of your wallpaper in these colors:
 
   | key | used for |
@@ -83,59 +132,69 @@ Small helpers every skin can import from `./scene-kit.js`:
 | helper | what it does |
 |---|---|
 | `rng(seed)` | a seeded random generator: the same seed gives the same picture after a resize |
-| `lerp`, `clamp`, `TAU` | math basics |
+| `lerp`, `clamp`, `TAU` | math basics (`TAU` is a full turn, 2π) |
 | `skyGradient(ctx, w, h, stops)` | fills the screen with a vertical gradient: `[[0, '#000'], [1, '#335']]` |
 | `makeStars` / `drawStars` | a twinkling star field |
 | `makeHills` / `fillHills` / `hillY` | a rolling hill line, filled, and its height at any x |
 | `glow(ctx, x, y, r, '255, 200, 120', alpha)` | a soft round glow |
-| `wrap(x, width, margin)` | wraps something moving off one edge around to the other |
+| `wrap(x, width, margin)` | brings something moving off one edge back in at the other |
 
-## Make a skin
+## Make a skin and send it in
 
-1. **Fork and clone** this repository. You need Node 20 or later and nothing else.
-2. **Copy the template**: `cp template/my-skin.js skins/<your-id>.js`. The id must be lowercase letters, digits
-   and dashes, and must not already be a skin, palette or wallpaper.
-3. **Write the settings**: label, wallpaper name, font and palette. Pick a palette where `text` reads easily on
-   `surface`. For a light skin, see `girly` or `xkcd`.
-4. **Draw** in `draw(ctx, frame)`. Start from the template's sky, moon and birds, or study a skin close to your
-   idea. `apod` and `red-pill` are short; `san-francisco` and `tokyo` are rich.
-5. **Preview**: `npm run preview`, open http://localhost:8077, pick your skin. Reload after each edit. Try the
-   *reduced motion* box, a phone-sized window, and the *sample window* box to see how text reads on top.
-6. **Check**: `npm run check` (or `npm run check -- <your-id>`). It checks the settings and draws 600 frames at
-   desktop and phone size.
-7. **Open a pull request** with a screenshot or a short clip.
+1. **Fork and clone** this repository.
+2. **Start a skin**: `npm run new -- <your-id> "<your label>"`. The id is lowercase letters, digits and dashes.
+3. **Pick the settings**: label, wallpaper name, font and palette. Make sure `text` reads easily on `surface`.
+   For a light skin, look at `girly` or `xkcd`.
+4. **Draw.** Start from the template's sky, or borrow ideas from a lesson or a skin close to yours.
+5. **Preview**: `npm run preview`, open `http://localhost:8077/?skin=<your-id>`, reload after each edit. Try the
+   *reduced motion* box, a phone-sized window, and the *sample window* box.
+6. **Check**: `npm run check -- <your-id>`.
+7. **Open a pull request** with a screenshot or a short clip. The check runs on it automatically.
+   [CONTRIBUTING.md](CONTRIBUTING.md) explains what happens next.
+
+Stuck? Open a draft pull request and ask. Questions are welcome, and so are first-ever pull requests.
 
 ### Rules for a skin
 
-A skin runs on every visitor's screen, inside mymatrix pages. So:
+- **Canvas only.** Draw with the `ctx` you are given. No `window`, `document`, `fetch`, timers, storage, `eval`,
+  workers, images, or imports from anywhere but `./scene-kit.js`. The check refuses these, and a maintainer
+  reads every line too. The full list and the reasons are in [SECURITY.md](SECURITY.md).
+- **Readable code.** No encoded or minified code, no lines over 200 characters, no property names built from
+  pieces. If it looks like it is hiding something, it won't be merged.
+- **Seeded and frame-based.** All randomness from `rng(seed)`, all motion from `frame`. No `Math.random`, `Date`
+  or `performance`.
+- **Drawn from scratch.** No photos, copied artwork, logos, characters, lyrics, or a real person's likeness. A
+  homage to a place, a band, a film or a hobby is welcome when it is your own drawing of the idea. Say so in the
+  top comment (see `pink-floyd.js` or `lady-gaga.js`).
+- **Light on the machine.** Set things up in `create`, not every frame. Scale the number of things with the
+  screen size. The check fails a scene that is slow even on its fake canvas.
+- **Calm enough to work on.** People keep windows open on top of it all day. No fast flashing (a few flashes a
+  second at most, never full-screen strobing), and keep the busiest parts away from the middle.
+- **Describe it.** Start the file with a comment saying what the picture shows and what moves.
 
-- **Canvas only.** Draw with the `ctx` you are given. No `document`, `window`, `fetch`, timers, storage,
-  `eval`, workers, or imports from anywhere but `./scene-kit.js`. A skin that touches anything else is not
-  merged. Every skin is read line by line before it ships.
-- **Drawn from scratch.** No photos, no copied artwork, logos, characters, lyrics, or a real person's likeness. A
-  homage to a place, a band, a film or a hobby is welcome when it is your own drawing of the idea (see the
-  comments at the top of `pink-floyd.js` or `lady-gaga.js`).
-- **Light on the machine.** Do the setup in `create`, not every frame. Keep the number of things you draw
-  reasonable (scale counts with the screen size, as the skins here do). Test on a phone. `npm run check` fails a
-  scene that is slow even on its fake canvas.
-- **Calm enough to work on.** People keep windows open on top of it all day. No fast flashing (at most a few
-  flashes a second, never full-screen strobing). Keep the busiest parts away from the middle.
-- **Describe it.** Start the file with a comment saying what the picture shows and what moves, like the skins
-  here do.
+## How a skin gets onto mymatrix.fun
 
-## How a skin gets into mymatrix
+mymatrix itself is closed source. This repository is the open part, where skins are made, shared and reviewed.
 
-mymatrix keeps its own copy of these files in `desktop/skins/`. When a pull request here is merged, a maintainer
-runs this in the mymatrix repository:
+**Today:** when your pull request is merged here, the mymatrix team brings the skin into mymatrix.fun. It is
+checked again there, with the same safety scan and tests, before it goes live. Then it shows up under
+*special-occasion skins* in the studio, and anyone can put it on their desktop in one click.
 
-```sh
-make skins SRC=../mymatrix-skins
-```
+**Coming later:** uploading your own skin straight from the studio on mymatrix.fun, without a pull request.
+Uploads will go through the same safety scan and checks before anyone sees them, and skins made here will keep
+working there. Learning here is the best way to get ready.
 
-That copies `skins/*.js` across, checks every skin again, and regenerates mymatrix's list of skins
-(`core/skins.js`). The new skin then appears under *special-occasion skins* in the studio with the next deploy.
-Nothing else in mymatrix changes.
+## Commands
 
-## License
+| command | what it does |
+|---|---|
+| `npm run preview` | the preview at http://localhost:8077: every skin and lesson, full screen, with a sample window, a reduced-motion box and an fps counter |
+| `npm run new -- <id> ["label"]` | starts `skins/<id>.js` from the template |
+| `npm run check` | the safety scan, settings and 600-frame test for every skin and lesson (`npm run check -- <id>` for one) |
 
-[MIT](LICENSE). By sending a skin you agree to release it under the same license.
+## Contributing, conduct and license
+
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to send a skin, what the check and the review look at.
+- [SECURITY.md](SECURITY.md): what a skin may do, and how to report a problem privately.
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md): be kind, especially to people learning.
+- [MIT](LICENSE). By sending a skin you agree to release it under the same license.

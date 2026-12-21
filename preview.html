@@ -80,7 +80,8 @@
         async function show(id) {
             const mine = ++token;
             history.replaceState(null, '', `?skin=${id}`);
-            const mod = await import(`./skins/${id}.js?t=${Date.now()}`);
+            const folder = skins.find((entry) => entry.id === id)?.folder ?? 'skins';
+            const mod = await import(`./${folder}/${id}.js?t=${Date.now()}`);
             if (mine !== token) return;
             const { skin } = mod;
             for (const [key, value] of Object.entries(skin.palette)) document.documentElement.style.setProperty(`--${key}`, value);
@@ -114,7 +115,12 @@
         }
 
         const skins = await (await fetch('/skins.json')).json();
-        for (const skin of skins) pick.append(new Option(skin.label, skin.id));
+        for (const [folder, title] of [['skins', 'skins'], ['learn', 'learn: the lessons']]) {
+            const group = document.createElement('optgroup');
+            group.label = title;
+            group.append(...skins.filter((skin) => skin.folder === folder).map((skin) => new Option(skin.label, skin.id)));
+            pick.append(group);
+        }
         pick.addEventListener('change', () => show(pick.value).catch(report));
         still.addEventListener('change', () => (still.checked ? paint(420) : null));
         document.getElementById('chrome').addEventListener('change', (event) => document.body.classList.toggle('hidden', !event.target.checked));

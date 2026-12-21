@@ -1,21 +1,34 @@
 #!/usr/bin/env node
 /**
- * Checks every skin in skins/ (or only the ids given): its settings, and that its scene draws 600 frames at
- * desktop and phone size without throwing, quickly enough, using only the canvas it is given.
+ * Checks every skin in skins/ and every lesson in learn/ (or only the ids given), in three steps:
+ *   1. safety: reads the file as text, BEFORE running any of it, for anything but drawing (tools/safety.mjs);
+ *   2. settings: label, wallpaper name, font and palette;
+ *   3. scene: draws 600 frames at desktop and phone size on a fake canvas, without errors and quickly enough.
  *
- * Usage: node tools/check.mjs [id …]   (npm run check)
- * mymatrix runs the same settings checks when it brings skins in (scripts/build-skins.mjs, `make skins`).
+ * Usage: node tools/check.mjs [id …]   (npm run check). CI runs it on every push and pull request.
+ * mymatrix.fun runs the same safety scan and settings checks again on its side before a skin goes live.
  */
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { scanSource } from './safety.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SKINS_DIR = join(root, 'skins');
+const LEARN_DIR = join(root, 'learn');
 
-/** Kept in step with FONTS in mymatrix's core/config.js. */
+/**
+ * Skins a maintainer has read and allowed one thing the scan refuses, each with the reason. Keep this short:
+ * nothing new goes here. san-francisco paints its fog once on a spare canvas it makes from the page, to stay
+ * fast; it should move to a canvas mymatrix hands over instead, and then leave this list.
+ */
+export const REVIEWED = Object.freeze({
+    'san-francisco': { allow: ['createElement', 'getContext', 'ownerDocument', 'drawImage', 'longer than'], why: 'a spare canvas for its fog, made from the page (to be replaced)' },
+});
+
+/** The fonts mymatrix.fun offers (kept in step with the site by its maintainers). */
 export const FONTS = Object.freeze(['nunito', 'mono', 'pixel', 'serif', 'modern', 'hand']);
-/** Built-in palette and wallpaper ids in mymatrix: a skin may not take one as its id. */
+/** Built-in palette and wallpaper ids on mymatrix.fun: a skin may not take one as its id. */
 export const TAKEN = Object.freeze([
     'nullstar', 'blossom', 'meadow', 'moon', 'ember', 'sorbet', 'paper', 'sky', 'lagoon', 'pluto', 'lemon', 'midnight',
     'lilac', 'aurora', 'dusk', 'custom', 'stars', 'dots', 'grid', 'waves', 'sunset', 'stripes', 'checks', 'ripples',
@@ -87,24 +100,43 @@ export function checkScene(mod) {
     return problems;
 }
 
+/** The safety scan for one file, minus what a maintainer has reviewed; and the reviewed things it skipped. */
+export function checkSafety(id, source, { lesson = false } = {}) {
+    const allowedImports = lesson ? ['../skins/scene-kit.js'] : ['./scene-kit.js'];
+    const allow = REVIEWED[id]?.allow ?? [];
+    const found = scanSource(source, { allowedImports });
+    const reviewed = found.filter((problem) => allow.some((word) => problem.includes(word)));
+    return { problems: found.filter((problem) => !reviewed.includes(problem)), reviewed };
+}
+
+const filesIn = (dir) => readdirSync(dir).filter((f) => f.endsWith('.js') && f !== 'scene-kit.js').map((f) => f.slice(0, -3));
+
 async function main(only) {
-    const ids = readdirSync(SKINS_DIR).filter((f) => f.endsWith('.js') && f !== 'scene-kit.js').map((f) => f.slice(0, -3))
-        .filter((id) => only.length === 0 || only.includes(id));
+    const all = [...filesIn(SKINS_DIR).map((id) => ({ id, dir: SKINS_DIR })), ...filesIn(LEARN_DIR).map((id) => ({ id, dir: LEARN_DIR, lesson: true }))];
+    const picked = all.filter(({ id }) => only.length === 0 || only.includes(id));
     let failed = 0;
-    for (const id of ids) {
-        let problems;
-        try {
-            const mod = await import(pathToFileURL(join(SKINS_DIR, `${id}.js`)).href);
-            problems = checkSettings(id, mod);
-            if (problems.length === 0) problems = checkScene(mod);
-        } catch (error) {
-            problems = [`could not load: ${error.message}`];
+    for (const { id, dir, lesson } of picked) {
+        const file = join(dir, `${id}.js`);
+        // 1. safety, on the text: a file that fails it is never run
+        const { problems: unsafe, reviewed } = checkSafety(id, readFileSync(file, 'utf8'), { lesson });
+        let problems = unsafe;
+        if (problems.length === 0) {
+            try {
+                const mod = await import(pathToFileURL(file).href);
+                problems = checkSettings(id, mod); // 2. settings
+                if (problems.length === 0) problems = checkScene(mod); // 3. the scene
+            } catch (error) {
+                problems = [`could not load: ${error.message}`];
+            }
         }
         if (problems.length) failed += 1;
-        console.log(problems.length ? `✗ ${id}\n${problems.map((p) => `    ${p}`).join('\n')}` : `✓ ${id}`);
+        const name = lesson ? `learn/${id}` : id;
+        const note = reviewed.length ? ` (reviewed exception: ${REVIEWED[id].why})` : '';
+        console.log(problems.length ? `✗ ${name}\n${problems.map((p) => `    ${p}`).join('\n')}` : `✓ ${name}${note}`);
     }
-    console.log(`\n${ids.length - failed} of ${ids.length} skins ok`);
-    if (failed || ids.length === 0) process.exit(1);
+    console.log(`\n${picked.length - failed} of ${picked.length} ok`);
+    if (failed) console.log('\nsee README.md ("rules for a skin") for what each problem means, or open a draft pull request and ask.');
+    if (failed || picked.length === 0) process.exit(1);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) main(process.argv.slice(2));

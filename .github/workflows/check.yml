@@ -1,3 +1,5 @@
+# Runs on every push and pull request: the safety scan (code read as text, before it runs), the settings and
+# 600 frames of every skin and lesson. Read-only and without secrets, since pull requests come from anyone.
 name: check
 on:
   push:
@@ -6,9 +8,13 @@ permissions:
   contents: read
 jobs:
   skins:
+    name: safety, settings and frames
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22

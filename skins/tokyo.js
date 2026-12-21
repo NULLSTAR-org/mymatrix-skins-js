@@ -9,7 +9,7 @@
 
 import { rng, TAU, clamp, skyGradient, makeStars, drawStars, glow, wrap } from './scene-kit.js';
 
-/** What the studio shows for this skin (core/skins.js is generated from it: `make skins`). */
+/** What the studio on mymatrix.fun shows for this skin, and the look it sets in one click. */
 export const skin = {
     order: 40,
     label: 'tokyo',
@@ -588,7 +588,7 @@ export default {
                     drop.x -= drop.speed * 0.15;
                     if (drop.y > height) {
                         drop.y = -drop.len;
-                        drop.x = Math.random() * (width + 60);
+                        drop.x = random() * (width + 60);
                     }
                     drop.x = wrap(drop.x, width, 30);
                     ctx.moveTo(drop.x, drop.y);

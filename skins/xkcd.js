@@ -7,7 +7,7 @@
 
 import { TAU, wrap } from './scene-kit.js';
 
-/** What the studio shows for this skin (core/skins.js is generated from it: `make skins`). */
+/** What the studio on mymatrix.fun shows for this skin, and the look it sets in one click. */
 export const skin = {
     order: 100,
     label: 'xkcd',
