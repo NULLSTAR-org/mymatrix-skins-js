@@ -4,6 +4,7 @@
  *   1. safety: reads the file as text, BEFORE running any of it, for anything but drawing (tools/safety.mjs);
  *   2. settings: label, wallpaper name, font and palette;
  *   3. scene: draws 600 frames at desktop and phone size on a fake canvas, without errors and quickly enough.
+ * Then the gallery (tools/gallery.mjs): every skin on exactly one shelf, favorites lists that link real skins.
  *
  * Usage: node tools/check.mjs [id …]   (npm run check). CI runs it on every push and pull request.
  * mymatrix.fun runs the same safety scan and settings checks again on its side before a skin goes live.
@@ -12,6 +13,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { scanSource } from './safety.mjs';
+import { checkGallery } from './gallery.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SKINS_DIR = join(root, 'skins');
@@ -134,9 +136,12 @@ async function main(only) {
         const note = reviewed.length ? ` (reviewed exception: ${REVIEWED[id].why})` : '';
         console.log(problems.length ? `✗ ${name}\n${problems.map((p) => `    ${p}`).join('\n')}` : `✓ ${name}${note}`);
     }
-    console.log(`\n${picked.length - failed} of ${picked.length} ok`);
-    if (failed) console.log('\nsee README.md ("rules for a skin") for what each problem means, or open a draft pull request and ask.');
-    if (failed || picked.length === 0) process.exit(1);
+    // the gallery: every skin on one shelf, favorites that link real skins (with ids given, only their problems)
+    const shelfProblems = checkGallery(root, filesIn(SKINS_DIR)).filter((p) => only.length === 0 || only.some((id) => p.startsWith(`${id}:`)));
+    console.log(shelfProblems.length ? `✗ gallery\n${shelfProblems.map((p) => `    ${p}`).join('\n')}` : '✓ gallery');
+    console.log(`\n${picked.length - failed} of ${picked.length} ok${shelfProblems.length ? ', and the gallery needs a fix' : ''}`);
+    if (failed || shelfProblems.length) console.log('\nsee README.md ("rules for a skin") and gallery/README.md for what each problem means, or open a draft pull request and ask.');
+    if (failed || shelfProblems.length || picked.length === 0) process.exit(1);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) main(process.argv.slice(2));

@@ -2,12 +2,19 @@
 
 Learn to draw animated wallpapers with code, and see yours on real desktops.
 
+<br>
+
+> [!IMPORTANT]
+> **This is the place to share your skin.** Every skin on mymatrix.fun is shared here first, as a pull request,
+> and this is the only way one gets there. Made one? [Share it](#share-your-skin-here). Love one? [Share your
+> favorites](#share-your-favorite-skins). Browse them all, sorted onto shelves, in [the gallery](gallery/README.md).
+
 [mymatrix.fun](https://mymatrix.fun) is a site where anyone builds a desktop of their own and publishes it at
 `mymatrix.fun/@<name>`. A **skin** gives that desktop a whole look in one click: an animated wallpaper, a color
 palette and a font. Every skin on mymatrix.fun lives here, as **one JavaScript file**, and anyone can make one.
 
 You don't need to know canvas drawing to start. Six short lessons take you from a single colored rectangle to a
-lighthouse sweeping its beam over a moving sea. Then you make your own skin and send it in.
+lighthouse sweeping its beam over a moving sea. Then you make your own skin and share it here.
 
 No build step, no dependencies, nothing to install but [Node](https://nodejs.org) 20 or later.
 
@@ -16,9 +23,10 @@ No build step, no dependencies, nothing to install but [Node](https://nodejs.org
 **Contents**
 
 - [Start here: your first skin in 15 minutes](#start-here-your-first-skin-in-15-minutes)
-- [The skins](#the-skins)
+- [The gallery: every skin, by shelf](#the-gallery-every-skin-by-shelf)
 - [How a skin works](#how-a-skin-works)
-- [Make a skin and send it in](#make-a-skin-and-send-it-in)
+- [Share your skin here](#share-your-skin-here)
+- [Share your favorite skins](#share-your-favorite-skins)
 - [How a skin gets onto mymatrix.fun](#how-a-skin-gets-onto-mymatrixfun)
 - [Commands](#commands)
 - [Contributing, conduct and license](#contributing-conduct-and-license)
@@ -84,20 +92,23 @@ npm run new -- rainy-paris "rainy paris"   # makes skins/rainy-paris.js from the
 
 <br>
 
-## The skins
+## The gallery: every skin, by shelf
 
-| skin | wallpaper | skin | wallpaper |
-|---|---|---|---|
-| halloween | halloween night | omarchy | tiling windows |
-| pink floyd | prism and flying pig | linux | penguin on the ice |
-| san francisco | fog city | xkcd | stick figures |
-| tokyo | tokyo nights | apod | spiral galaxy |
-| girly | girly dreams | chess | the chessboard |
-| america | fourth of july | 2027 | fireworks for 2027 |
-| the Matrix | red pill or blue pill | lady gaga | disco ball and lightning |
-| zombies | zombie night | dune | desert planet |
+Every skin sits on one **shelf** in [`gallery/`](gallery/README.md): a folder for one kind of skin, with a page
+that lists its skins and ideas for new ones. The skin files themselves always stay in `skins/`.
 
-Run `npm run preview` to see them all move. Reading them is the best next step after the lessons: `apod.js` and
+| shelf | skins |
+|---|---|
+| [🎆 celebrations](gallery/celebrations/README.md) | america, 2027 |
+| [🎃 spooky](gallery/spooky/README.md) | halloween, zombies |
+| [🏙️ places](gallery/places/README.md) | san francisco, tokyo |
+| [🌌 sky and nature](gallery/sky-and-nature/README.md) | apod |
+| [🎸 music](gallery/music/README.md) | pink floyd, lady gaga |
+| [🎬 screen and story](gallery/screen-and-story/README.md) | the Matrix, dune, xkcd |
+| [💻 tech](gallery/tech/README.md) | omarchy, linux |
+| [🧸 cozy and play](gallery/cozy-and-play/README.md) | girly, chess |
+
+Run `npm run preview` to see them all move (the list is grouped by shelf). Reading them is the best next step after the lessons: `apod.js` and
 `red-pill.js` are short, `tokyo.js` and `san-francisco.js` are rich.
 
 <br>
@@ -181,7 +192,10 @@ Small helpers every skin can import from `./scene-kit.js`:
 
 <br>
 
-## Make a skin and send it in
+## Share your skin here
+
+This repository is where skins are shared: one pull request puts yours in front of the maintainers, onto a shelf
+in the gallery, and then onto mymatrix.fun for anyone to use.
 
 1. **Fork and clone** this repository.
 2. **Start a skin**: `npm run new -- <your-id> "<your label>"`. The id is lowercase letters, digits and dashes.
@@ -190,14 +204,18 @@ Small helpers every skin can import from `./scene-kit.js`:
 4. **Draw.** Start from the template's sky, or borrow ideas from a lesson or a skin close to yours.
 5. **Preview**: `npm run preview`, open `http://localhost:8077/?skin=<your-id>`, reload after each edit. Try the
    *reduced motion* box, a phone-sized window, and the *sample window* box.
-6. **Check**: `npm run check -- <your-id>`.
-7. **Open a pull request** with a screenshot or a short clip. The check runs on it automatically.
-   [CONTRIBUTING.md](CONTRIBUTING.md) explains what happens next.
+6. **Pick its shelf**: add one line for your skin to the table in one `gallery/<shelf>/README.md`, the shelf
+   where people would look for it first ([the gallery](gallery/README.md#share-your-skin) shows the line). No
+   shelf fits? [Suggest a new one](gallery/README.md#suggest-a-new-shelf).
+7. **Check**: `npm run check -- <your-id>`. It checks the skin and that it sits on exactly one shelf.
+8. **Share it**: open a pull request with your skin, its shelf line and a screenshot or a short clip. The check
+   runs on it automatically. [CONTRIBUTING.md](CONTRIBUTING.md) explains what happens next.
 
 <br>
 
 > [!TIP]
-> Stuck? Open a draft pull request and ask. Questions are welcome, and so are first-ever pull requests.
+> Stuck, or not sure it's good enough? Share it anyway as a draft pull request and ask. Questions, half-done
+> skins and first-ever pull requests are all welcome.
 
 <br>
 
@@ -245,9 +263,29 @@ videos, sites and art with an AI skill.
 
 <br>
 
+## Share your favorite skins
+
+You don't have to make a skin to share something here. Tell people which ones you love: add a small file,
+`gallery/favorites/<your-github-name>.md`, with your top 5 skins at most and a line each on why.
+
+1. Copy [`gallery/favorites/TEMPLATE.md`](gallery/favorites/TEMPLATE.md) to `gallery/favorites/<your-github-name>.md`
+   (all lowercase).
+2. Link each skin like the shelves do, `[tokyo](../../skins/tokyo.js)`, and say why you love it.
+3. Run `npm run check` (it makes sure every link points to a real skin) and open a pull request.
+
+No pull request? Open a [favorites issue](https://github.com/NULLSTAR-org/mymatrix-skins/issues/new?template=favorites.md)
+and a maintainer adds your list. Be kind: say what you love, not what you don't.
+
+<br>
+
+---
+
+<br>
+
 ## How a skin gets onto mymatrix.fun
 
-mymatrix itself is closed source. This repository is the open part, where skins are made, shared and reviewed.
+mymatrix itself is closed source. This repository is the open part, where skins are made, shared and reviewed,
+and the one place to share a skin for mymatrix.fun.
 
 **Today:** when your pull request is merged here, the mymatrix team brings the skin into mymatrix.fun. It is
 checked again there, with the same safety scan and tests, before it goes live. Then it shows up under
@@ -269,7 +307,7 @@ working there. Learning here is the best way to get ready.
 |---|---|
 | `npm run preview` | the preview at http://localhost:8077: every skin and lesson, full screen, with a sample window, a reduced-motion box and an fps counter |
 | `npm run new -- <id> ["label"]` | starts `skins/<id>.js` from the template |
-| `npm run check` | the safety scan, settings and 600-frame test for every skin and lesson (`npm run check -- <id>` for one) |
+| `npm run check` | the safety scan, settings and 600-frame test for every skin and lesson, then the gallery: every skin on one shelf, every favorites link real (`npm run check -- <id>` for one) |
 
 <br>
 
@@ -279,7 +317,8 @@ working there. Learning here is the best way to get ready.
 
 ## Contributing, conduct and license
 
-- [CONTRIBUTING.md](CONTRIBUTING.md): how to send a skin, what the check and the review look at.
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to share a skin, what the check and the review look at.
+- [gallery/](gallery/README.md): the shelves, how to share your skin and your favorites, how to suggest a shelf.
 - [SECURITY.md](SECURITY.md): what a skin may do, and how to report a problem privately.
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md): be kind, especially to people learning.
 - [MIT](LICENSE). By sending a skin you agree to release it under the same license.

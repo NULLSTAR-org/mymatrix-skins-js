@@ -25,6 +25,10 @@ skins/scene-kit.js   helpers skins may import (rng, lerp, clamp, TAU, skyGradien
                      existing functions exactly as they behave
 learn/0N-*.js        six lessons, each a complete skin (order 9001…) that adds one idea, commented for beginners;
                      they import '../skins/scene-kit.js'. Checked and previewed like skins, never copied to mymatrix
+gallery/<shelf>/     one folder per kind of skin; its README.md lists the skins on it as ../../skins/<id>.js links.
+                     Every skin is on exactly one shelf (the check fails otherwise). Files never move into it
+gallery/favorites/   people's favorite-skin lists, <github-name>.md, up to 5 linked skins (TEMPLATE.md to copy)
+tools/gallery.mjs    reads the shelves and favorites; used by check.mjs (rules) and serve.mjs (preview groups)
 template/my-skin.js  the starter `npm run new` copies into skins/ (kept passing `npm run check` when copied there)
 tools/safety.mjs     the safety scan (text only). The private mymatrix repo keeps a copy: change both together
 tools/check.mjs      the checker; FONTS and TAKEN mirror mymatrix's config (FONTS keys; the built-in
@@ -33,7 +37,8 @@ tools/check.mjs      the checker; FONTS and TAKEN mirror mymatrix's config (FONT
 tools/new.mjs        starts a skin from the template
 tools/serve.mjs      the preview server (serves the repo folder only, plus /skins.json with skins and lessons)
 preview.html         the preview page
-README.md            the front door: the security warning, the lessons, how skins work, how to send one
+README.md            the front door: "this is the place to share your skin", the security warning, the lessons,
+                     the gallery, how skins work, how to share a skin and favorites
 LEARN.md             the walk through the lessons and the canvas cheat sheet
 CONTRIBUTING.md      what happens to a pull request; SECURITY.md the rules, the three gates, private reports
 CODE_OF_CONDUCT.md   short and kind; .github/ has the pull request and issue templates
@@ -41,6 +46,8 @@ CODE_OF_CONDUCT.md   short and kind; .github/ has the pull request and issue tem
 
 This is an open-source project for people learning to draw with code: keep the docs plain, friendly and true.
 When anything changes, update README.md, LEARN.md, CONTRIBUTING.md and SECURITY.md where they describe it.
+The docs keep one message up front: this repository is the place to share a skin (and favorites). When a skin
+joins or leaves a shelf, update the shelf tables in README.md and gallery/README.md too.
 
 ## How mymatrix runs a skin (keep skins and the preview in step with this)
 
@@ -73,7 +80,9 @@ line, before approving. `npm run check` passing is not a review. Refuse, and say
   in the preview on a laptop;
 - has `text` that doesn't read on `surface` (aim for WCAG AA contrast, 4.5:1), or a frame 420 that looks empty.
 
-Also ask for a screenshot or clip, check it at phone size and with reduced motion in the preview.
+Also ask for a screenshot or clip, check it at phone size and with reduced motion in the preview, and check its
+shelf fits (suggest a better one if not). For a favorites pull request: links to real skins, kind words, nothing
+but markdown, and the file named after the author's GitHub name.
 
 ## Rules
 

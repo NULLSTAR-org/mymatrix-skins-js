@@ -90,7 +90,8 @@ What makes a skin good:
    `surface`.
 4. **It runs smoothly.** The preview's fps counter should stay near 60 on a laptop.
 
-Then `npm run check -- my-skin`, and open a pull request. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Then put it on a shelf in [the gallery](gallery/README.md), run `npm run check -- my-skin`, and share it with a
+pull request: this repository is the place to share your skin. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 

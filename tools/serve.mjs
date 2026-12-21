@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * A tiny preview server, no dependencies: serves this folder and /skins.json (the skins in skins/ and the
- * lessons in learn/, with their settings), so preview.html can show any of them as on a mymatrix desktop.
+ * lessons in learn/, with their settings and each skin's shelf from gallery/), so preview.html can show any of
+ * them as on a mymatrix desktop.
  * It listens on this computer only (127.0.0.1).
  *
  * Usage: node tools/serve.mjs   (npm run preview), then open http://localhost:8077  (PORT=… to change)
@@ -10,6 +11,7 @@ import { createServer } from 'node:http';
 import { readFile, readdir } from 'node:fs/promises';
 import { dirname, extname, join, normalize } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { readShelves } from './gallery.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.PORT) || 8077;
@@ -30,7 +32,12 @@ async function listFolder(folder) {
     return list.sort((a, b) => (a.order ?? 1000) - (b.order ?? 1000) || a.id.localeCompare(b.id));
 }
 
-const skinsJson = async () => [...(await listFolder('skins')), ...(await listFolder('learn'))];
+async function skinsJson() {
+    // each skin's shelf, read fresh so a new line in a shelf's README shows on reload
+    const shelfOf = new Map(readShelves(root).flatMap((shelf) => shelf.skins.map((id) => [id, shelf.title])));
+    const skins = (await listFolder('skins')).map((entry) => ({ ...entry, shelf: shelfOf.get(entry.id) ?? 'not on a shelf yet' }));
+    return [...skins, ...(await listFolder('learn'))];
+}
 
 createServer(async (req, res) => {
     const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);

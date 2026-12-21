@@ -1,6 +1,7 @@
-# Contributing a skin
+# Sharing a skin
 
-Thanks for making something! This repository is meant for learning, so first-ever pull requests are welcome.
+Thanks for making something! **This is the place to share your skin**: every skin on mymatrix.fun is shared here
+first. This repository is meant for learning, so first-ever pull requests are welcome.
 If you're new to canvas drawing, start with [LEARN.md](LEARN.md).
 
 ## The short version
@@ -11,7 +12,11 @@ npm run preview                    # http://localhost:8077/?skin=my-skin, reload
 npm run check -- my-skin           # what the pull request will run
 ```
 
-Then open a pull request that adds **one file**, `skins/my-skin.js`, with a screenshot or a short clip.
+Then add your skin's line to **one shelf**, `gallery/<shelf>/README.md` (see [the gallery](gallery/README.md)),
+and open a pull request with a screenshot or a short clip. It adds `skins/my-skin.js` and that one line.
+
+**Sharing your favorite skins** is welcome too: a pull request that adds `gallery/favorites/<your-github-name>.md`,
+copied from [the template](gallery/favorites/TEMPLATE.md), with up to 5 skins and why you love them.
 
 ## What happens to your pull request
 
@@ -20,7 +25,9 @@ Then open a pull request that adds **one file**, `skins/my-skin.js`, with a scre
    - **safety**: the code is read as text, before any of it runs, and refused if it does anything but draw
      (see [SECURITY.md](SECURITY.md));
    - **settings**: label, wallpaper name, font and palette;
-   - **the scene**: 600 frames at desktop and phone size, without errors, quickly enough.
+   - **the scene**: 600 frames at desktop and phone size, without errors, quickly enough;
+   - **the gallery**: every skin on exactly one shelf, and every link in a shelf or a favorites list pointing to a
+     real skin.
 
    If it fails, the log says which line and why. Fix it and push again, and the check reruns.
 2. **A maintainer reviews it**, reading every line and looking at it in the preview, at phone size and with
@@ -40,6 +47,7 @@ Then open a pull request that adds **one file**, `skins/my-skin.js`, with a scre
 - **`text` reads on `surface`** (aim for a 4.5:1 contrast ratio).
 - **Smooth**: setup in `create`, counts scaled to the screen, near 60 fps in the preview on a laptop.
 - **A top comment** that says what the picture shows and what moves.
+- **The right shelf**: where people would look for it first. A reviewer may suggest another one.
 
 ## Changing something else
 
@@ -47,11 +55,13 @@ Then open a pull request that adds **one file**, `skins/my-skin.js`, with a scre
   place.
 - **`skins/scene-kit.js`:** every skin uses it, so keep existing functions behaving exactly as they do. Adding a
   helper is fine.
+- **The gallery:** moving a skin to a better shelf, or a new shelf for a kind of skin that has none, is welcome.
+  Say why in the pull request. Skin files never move: shelves only link them.
 - **The tools, the lessons, the docs:** welcome. Keep them simple: no dependencies and no build step.
 
 ## Commit messages
 
-Short and conventional: `feat: rainy paris skin`, `fix: tokyo rain on phones`, `docs: …`.
+Short and conventional: `feat: rainy paris skin`, `fix: tokyo rain on phones`, `docs: my favorite skins`.
 
 ## Conduct
 

@@ -115,10 +115,18 @@
         }
 
         const skins = await (await fetch('/skins.json')).json();
-        for (const [folder, title] of [['skins', 'skins'], ['learn', 'learn: the lessons']]) {
+        // skins grouped by their shelf in gallery/, then the lessons
+        const groups = new Map();
+        for (const skin of skins) {
+            const title = skin.folder === 'learn' ? 'learn: the lessons' : skin.shelf;
+            if (!groups.has(title)) groups.set(title, []);
+            groups.get(title).push(skin);
+        }
+        const titles = [...groups.keys()].filter((title) => title !== 'learn: the lessons').sort();
+        for (const title of [...titles, 'learn: the lessons'].filter((t) => groups.has(t))) {
             const group = document.createElement('optgroup');
             group.label = title;
-            group.append(...skins.filter((skin) => skin.folder === folder).map((skin) => new Option(skin.label, skin.id)));
+            group.append(...groups.get(title).map((skin) => new Option(skin.label, skin.id)));
             pick.append(group);
         }
         pick.addEventListener('change', () => show(pick.value).catch(report));
