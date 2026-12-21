@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>mymatrix skins: preview</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&family=JetBrains+Mono:wght@400;700&family=Press+Start+2P&family=Fraunces:wght@400;700&family=Space+Grotesk:wght@400;700&family=Caveat:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #000; --bg2: #0A0A0C; --surface: #0A0A0C; --text: #E8E8E8; --accent: #ACECC7; --accent2: #D1B5EE; --font: system-ui; }
+        * { box-sizing: border-box; }
+        html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--font); }
+        canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; }
+        .bar { position: fixed; top: 0; left: 0; right: 0; height: 32px; display: flex; align-items: center; gap: 12px; padding: 0 12px;
+            background: color-mix(in srgb, var(--surface) 82%, transparent); backdrop-filter: blur(8px); font-size: 13px; z-index: 2; }
+        .bar select, .bar label { font: inherit; color: inherit; }
+        .bar select { background: var(--surface); border: 1px solid var(--accent); border-radius: 6px; padding: 2px 6px; }
+        .bar .grow { flex: 1; }
+        .window { position: fixed; top: 72px; left: 48px; width: min(360px, calc(100vw - 96px)); border-radius: 12px; overflow: hidden; z-index: 2;
+            background: var(--surface); border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent); box-shadow: 0 12px 40px rgb(0 0 0 / 35%); }
+        .window header { padding: 8px 12px; background: var(--bg2); font-weight: 700; display: flex; justify-content: space-between; }
+        .window header span { color: var(--accent); }
+        .window .body { padding: 12px; line-height: 1.5; font-size: 14px; }
+        .window a { color: var(--accent2); }
+        .swatches { display: flex; gap: 6px; margin-top: 10px; }
+        .swatches i { width: 28px; height: 28px; border-radius: 6px; border: 1px solid rgb(128 128 128 / 40%); }
+        .hidden .window { display: none; }
+        .error { color: #FF6B6B; }
+    </style>
+</head>
+<body>
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div class="bar">
+        <strong>skins preview</strong>
+        <select id="pick" aria-label="skin"></select>
+        <label><input type="checkbox" id="still"> reduced motion</label>
+        <label><input type="checkbox" id="chrome" checked> sample window</label>
+        <span class="grow"></span>
+        <span id="fps"></span>
+    </div>
+    <div class="window" id="win">
+        <header>about me <span>●</span></header>
+        <div class="body">
+            <div id="info"></div>
+            <p>This is how text and windows look on top of the skin. Here is <a href="#">a link</a>.</p>
+            <div class="swatches" id="swatches"></div>
+        </div>
+    </div>
+    <script type="module">
+        // Runs a skin the way mymatrix does (desktop/skin-scenes.js): css pixels, the whole picture every frame,
+        // pixel ratio capped at 2, frame 420 for reduced motion.
+        const FONTS = {
+            nunito: "'Nunito', system-ui, sans-serif", mono: "'JetBrains Mono', ui-monospace, monospace",
+            pixel: "'Press Start 2P', ui-monospace, monospace", serif: "'Fraunces', Georgia, serif",
+            modern: "'Space Grotesk', system-ui, sans-serif", hand: "'Caveat', 'Comic Sans MS', cursive",
+        };
+        const canvas = document.getElementById('scene');
+        const ctx = canvas.getContext('2d');
+        const pick = document.getElementById('pick');
+        const still = document.getElementById('still');
+        let scene = null;
+        let drawing = null;
+        let frame = 0;
+        let token = 0;
+
+        const size = () => {
+            const ratio = Math.min(devicePixelRatio || 1, 2);
+            canvas.width = Math.round(innerWidth * ratio);
+            canvas.height = Math.round(innerHeight * ratio);
+            ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+            if (scene) drawing = scene.create({ width: innerWidth, height: innerHeight });
+        };
+        const paint = (at) => {
+            if (!drawing) return;
+            ctx.save();
+            drawing.draw(ctx, at);
+            ctx.restore();
+        };
+
+        async function show(id) {
+            const mine = ++token;
+            history.replaceState(null, '', `?skin=${id}`);
+            const mod = await import(`./skins/${id}.js?t=${Date.now()}`);
+            if (mine !== token) return;
+            const { skin } = mod;
+            for (const [key, value] of Object.entries(skin.palette)) document.documentElement.style.setProperty(`--${key}`, value);
+            document.documentElement.style.setProperty('--font', FONTS[skin.font] ?? 'system-ui');
+            document.getElementById('info').textContent = `${skin.label} · ${skin.wallpaper} · font: ${skin.font}`;
+            document.getElementById('swatches').replaceChildren(...Object.entries(skin.palette).map(([key, value]) => {
+                const swatch = document.createElement('i');
+                swatch.style.background = value;
+                swatch.title = `${key} ${value}`;
+                return swatch;
+            }));
+            scene = mod.default;
+            frame = 0;
+            size();
+            if (still.checked) paint(420);
+        }
+
+        let last = performance.now();
+        let frames = 0;
+        function tick(now) {
+            requestAnimationFrame(tick);
+            if (still.checked || document.hidden) return;
+            frame += 1;
+            paint(frame);
+            frames += 1;
+            if (now - last > 1000) {
+                document.getElementById('fps').textContent = `${frames} fps`;
+                frames = 0;
+                last = now;
+            }
+        }
+
+        const skins = await (await fetch('/skins.json')).json();
+        for (const skin of skins) pick.append(new Option(skin.label, skin.id));
+        pick.addEventListener('change', () => show(pick.value).catch(report));
+        still.addEventListener('change', () => (still.checked ? paint(420) : null));
+        document.getElementById('chrome').addEventListener('change', (event) => document.body.classList.toggle('hidden', !event.target.checked));
+        addEventListener('resize', () => {
+            size();
+            if (still.checked) paint(420);
+        });
+        function report(error) {
+            document.getElementById('info').innerHTML = '';
+            document.getElementById('info').append(Object.assign(document.createElement('span'), { className: 'error', textContent: String(error) }));
+            console.error(error);
+        }
+        const wanted = new URLSearchParams(location.search).get('skin');
+        pick.value = skins.some((skin) => skin.id === wanted) ? wanted : skins[0]?.id;
+        show(pick.value).catch(report);
+        requestAnimationFrame(tick);
+    </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "mymatrix-skins",
+  "version": "1.0.0",
+  "description": "The skins of mymatrix.fun: one file each, an animated wallpaper with its palette and font.",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "check": "node tools/check.mjs",
+    "preview": "node tools/serve.mjs"
+  }
+}
