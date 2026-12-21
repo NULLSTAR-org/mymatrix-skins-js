@@ -1,0 +1,10 @@
+#!/bin/sh
+# Commit messages follow AGENTS.md: no mention of Claude or any AI, no Co-Authored-By trailer.
+if grep -qiE '(co-authored-by:|generated with|\bclaude\b|\banthropic\b|\bai[- ]generated\b)' "$1"; then
+    echo "✗ commit messages never mention Claude or any AI, and carry no Co-Authored-By trailer (AGENTS.md)."
+    exit 1
+fi
+if [ -z "$(grep -v '^#' "$1" | tr -d '[:space:]')" ]; then
+    echo "✗ empty commit message"
+    exit 1
+fi
