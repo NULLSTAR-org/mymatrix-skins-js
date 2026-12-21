@@ -1,4 +1,4 @@
-# mymatrix skins
+# 🎨 mymatrix skins
 
 Learn to draw animated wallpapers with code, and see yours on real desktops.
 
@@ -10,6 +10,20 @@ You don't need to know canvas drawing to start. Six short lessons take you from 
 lighthouse sweeping its beam over a moving sea. Then you make your own skin and send it in.
 
 No build step, no dependencies, nothing to install but [Node](https://nodejs.org) 20 or later.
+
+<br>
+
+**Contents**
+
+- [Start here: your first skin in 15 minutes](#start-here-your-first-skin-in-15-minutes)
+- [The skins](#the-skins)
+- [How a skin works](#how-a-skin-works)
+- [Make a skin and send it in](#make-a-skin-and-send-it-in)
+- [How a skin gets onto mymatrix.fun](#how-a-skin-gets-onto-mymatrixfun)
+- [Commands](#commands)
+- [Contributing, conduct and license](#contributing-conduct-and-license)
+
+<br>
 
 > [!WARNING]
 > **A skin is code, and it runs on other people's screens.** Every skin runs inside mymatrix.fun pages, next to
@@ -26,6 +40,12 @@ No build step, no dependencies, nothing to install but [Node](https://nodejs.org
 >
 > Read [SECURITY.md](SECURITY.md) for the full rules and how to report a problem privately. And a tip for
 > anywhere on the internet: never paste code you don't understand into a page, a console or a terminal.
+
+<br>
+
+---
+
+<br>
 
 ## Start here: your first skin in 15 minutes
 
@@ -50,11 +70,19 @@ explaining every line. [LEARN.md](LEARN.md) walks through them and has a cheat s
 | [5. depth](learn/05-depth-and-glow.js) | layers at different speeds, shapes point by point, glow | mountains at dusk |
 | [6. make it yours](learn/06-make-it-yours.js) | putting it together, what makes a skin good | a lighthouse by the sea |
 
+<br>
+
 When you're ready:
 
 ```sh
 npm run new -- rainy-paris "rainy paris"   # makes skins/rainy-paris.js from the template
 ```
+
+<br>
+
+---
+
+<br>
 
 ## The skins
 
@@ -71,6 +99,12 @@ npm run new -- rainy-paris "rainy paris"   # makes skins/rainy-paris.js from the
 
 Run `npm run preview` to see them all move. Reading them is the best next step after the lessons: `apod.js` and
 `red-pill.js` are short, `tokyo.js` and `san-francisco.js` are rich.
+
+<br>
+
+---
+
+<br>
 
 ## How a skin works
 
@@ -125,6 +159,8 @@ How mymatrix runs it:
   | `accent` | buttons, highlights, borders |
   | `accent2` | links and a second highlight |
 
+<br>
+
 ### `scene-kit.js`
 
 Small helpers every skin can import from `./scene-kit.js`:
@@ -139,6 +175,12 @@ Small helpers every skin can import from `./scene-kit.js`:
 | `glow(ctx, x, y, r, '255, 200, 120', alpha)` | a soft round glow |
 | `wrap(x, width, margin)` | brings something moving off one edge back in at the other |
 
+<br>
+
+---
+
+<br>
+
 ## Make a skin and send it in
 
 1. **Fork and clone** this repository.
@@ -152,7 +194,12 @@ Small helpers every skin can import from `./scene-kit.js`:
 7. **Open a pull request** with a screenshot or a short clip. The check runs on it automatically.
    [CONTRIBUTING.md](CONTRIBUTING.md) explains what happens next.
 
-Stuck? Open a draft pull request and ask. Questions are welcome, and so are first-ever pull requests.
+<br>
+
+> [!TIP]
+> Stuck? Open a draft pull request and ask. Questions are welcome, and so are first-ever pull requests.
+
+<br>
 
 ### Rules for a skin
 
@@ -172,6 +219,12 @@ Stuck? Open a draft pull request and ask. Questions are welcome, and so are firs
   second at most, never full-screen strobing), and keep the busiest parts away from the middle.
 - **Describe it.** Start the file with a comment saying what the picture shows and what moves.
 
+<br>
+
+---
+
+<br>
+
 ## How a skin gets onto mymatrix.fun
 
 mymatrix itself is closed source. This repository is the open part, where skins are made, shared and reviewed.
@@ -184,6 +237,12 @@ checked again there, with the same safety scan and tests, before it goes live. T
 Uploads will go through the same safety scan and checks before anyone sees them, and skins made here will keep
 working there. Learning here is the best way to get ready.
 
+<br>
+
+---
+
+<br>
+
 ## Commands
 
 | command | what it does |
@@ -191,6 +250,12 @@ working there. Learning here is the best way to get ready.
 | `npm run preview` | the preview at http://localhost:8077: every skin and lesson, full screen, with a sample window, a reduced-motion box and an fps counter |
 | `npm run new -- <id> ["label"]` | starts `skins/<id>.js` from the template |
 | `npm run check` | the safety scan, settings and 600-frame test for every skin and lesson (`npm run check -- <id>` for one) |
+
+<br>
+
+---
+
+<br>
 
 ## Contributing, conduct and license
 

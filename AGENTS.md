@@ -86,6 +86,18 @@ Also ask for a screenshot or clip, check it at phone size and with reduced motio
 - **4-space indents, single quotes, semicolons**, like mymatrix (there is no linter here).
 - Commit or push only when asked.
 
+## README style
+
+When editing a README for Marina's public projects or profiles, use these conventions while preserving project meaning, required notices, and generated or upstream content:
+
+- Put one fitting emoji in the top-level title, alongside the project or page name.
+- Add a useful index (summary) near the top with links to the main sections, and keep it in sync with headings.
+- Separate major sections with a horizontal rule (`---`).
+- Use `<br>` for intentional spacing throughout, including around callouts, examples, and section transitions. Do not put it inside code blocks or where it breaks lists, tables, or badges.
+- Use GitHub callouts such as `> [!NOTE]`, `> [!IMPORTANT]`, `> [!WARNING]`, and `> [!TIP]` when useful. Keep them concise.
+- Keep headings descriptive, relative links valid, and code fences labeled with their language when known.
+- Apply the style to README edits; do not rewrite large or upstream READMEs wholesale unless Marina asks.
+
 ## Commit hash and message rule
 
 The same rule as mymatrix. `.githooks/commit-msg` enforces the message part; run `npm run prepare` once after
