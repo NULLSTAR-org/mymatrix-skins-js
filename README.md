@@ -9,9 +9,10 @@ Learn to draw animated wallpapers with code, and see yours on real desktops.
 > and this is the only way one gets there. Made one? [Share it](#share-your-skin-here). Love one? [Share your
 > favorites](#share-your-favorite-skins). Browse them all, sorted onto shelves, in [the gallery](gallery/README.md).
 
-[mymatrix.fun](https://mymatrix.fun) is a site where anyone builds a desktop of their own and publishes it at
-`mymatrix.fun/@<name>`. A **skin** gives that desktop a whole look in one click: an animated wallpaper, a color
-palette and a font. Every skin on mymatrix.fun lives here, as **one JavaScript file**, and anyone can make one.
+[mymatrix.fun](https://mymatrix.fun) is a place where anyone can have a Matrix, their own operating system in the
+NULLSTAR, published at `mymatrix.fun/@<name>`. A **skin** gives that Matrix a whole look in one click: an
+animated wallpaper, a color palette and a font. Every skin on mymatrix.fun lives here, as **one JavaScript
+file**, and anyone can make one.
 
 You don't need to know canvas drawing to start. Six short lessons take you from a single colored rectangle to a
 lighthouse sweeping its beam over a moving sea. Then you make your own skin and share it here.
