@@ -201,6 +201,26 @@ Small helpers every skin can import from `./scene-kit.js`:
 
 <br>
 
+### Style transfer: borrowing a look
+
+A skin is a style in a small package: a palette, a font and a way of moving. So a good way to start one is to
+take the *feel* of something you love, a film, a website, a painting, a city at night, and carry it over into a
+scene of your own. AI tools can help: point one at a video, a site or a piece of art and ask it to describe the
+style in words, the main colors as hex codes, the mood, the shapes, how things move. Then turn that into your
+`palette`, pick the closest `font`, and draw the scene yourself with the canvas.
+
+[This how-to video](https://www.youtube.com/watch?v=JmUtEbcOrtY) shows the idea: pulling the "taste" out of
+videos, sites and art with an AI skill.
+
+<br>
+
+> [!NOTE]
+> Style transfer here means borrowing the look, not the picture. The rules below still hold: no images, no
+> copied artwork, logos or characters. Use what you learn about a style to draw something new, and name what
+> inspired it in the top comment.
+
+<br>
+
 ### Rules for a skin
 
 - **Canvas only.** Draw with the `ctx` you are given. No `window`, `document`, `fetch`, timers, storage, `eval`,
