@@ -9,7 +9,6 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { TAKEN } from './check.mjs';
-import { readShelves } from './gallery.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -46,7 +45,5 @@ console.log(`✓ made skins/${id}.js
 next:
   1. npm run preview        and open http://localhost:8077/?skin=${id}
   2. change the drawing in skins/${id}.js, save, reload the page
-  3. put it on a shelf: add its line to one of
-       ${readShelves(root).map((shelf) => `gallery/${shelf.id}/README.md`).join('\n       ')}
-  4. npm run check -- ${id}  then share it: open a pull request (see gallery/README.md)
+  3. npm run check -- ${id}  then share it: open a pull request (see CONTRIBUTING.md)
 new to canvas drawing? the lessons in learn/ (see LEARN.md) go step by step.`);

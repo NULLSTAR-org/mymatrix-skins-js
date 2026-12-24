@@ -13,7 +13,7 @@ import { rng, TAU, skyGradient, makeStars, drawStars, glow, clamp } from './scen
 
 /** What the studio on mymatrix.fun shows for this skin, and the look it sets in one click. */
 export const skin = {
-    order: 20,
+    order: 139,
     label: 'pink floyd',
     wallpaper: 'prism and flying pig',
     font: 'modern',

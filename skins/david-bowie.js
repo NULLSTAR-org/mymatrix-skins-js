@@ -1,5 +1,5 @@
 /**
- * The lady gaga skin: a pop stage at its loudest, an homage drawn from scratch (no likeness, photos or lyrics).
+ * The david bowie skin: a pop stage at its loudest, an homage drawn from scratch (no likeness, photos or lyrics).
  * A mirrored disco ball turns high above, throwing sweeping beams and flecks of light. A glittering lightning
  * bolt pulses in the middle, a neon grid floor runs off into the distance, and silver and pink glitter falls
  * through the spotlights. Every so often the whole stage flashes on the beat.
@@ -10,7 +10,7 @@ import { rng, TAU, glow, wrap } from './scene-kit.js';
 /** What the studio on mymatrix.fun shows for this skin, and the look it sets in one click. */
 export const skin = {
     order: 140,
-    label: 'lady gaga',
+    label: 'david bowie',
     wallpaper: 'disco ball and lightning',
     font: 'modern',
     palette: { bg: '#0A0012', bg2: '#2A0538', surface: '#12001C', text: '#FBEAF6', accent: '#FF2EA0', accent2: '#C9C9E0' },

@@ -1,99 +1,21 @@
 # Learn to make a skin
 
-This guide goes with the six lessons in [`learn/`](learn). Each lesson is a complete skin you can run, change
-and break. Nothing you do there can harm anything: the worst case is a blank screen and an error in the preview.
+Run `npm run preview`, open http://localhost:8077 and pick **lesson 1**. Then open its file in your editor, change
+something, save and reload the page. The worst that can happen is a blank screen and an error in the preview.
 
-**Set up once:**
+Each lesson is a complete skin that adds one idea, with comments that explain it:
 
-```sh
-npm run preview      # then open http://localhost:8077
-```
+| lesson | you learn | it draws |
+|---|---|---|
+| [1. first paint](learn/01-first-paint.js) | coordinates, colors, rectangles | a sky and the ground |
+| [2. shapes](learn/02-shapes-and-color.js) | gradients, circles, hills, seeded randomness | a moon over the hills |
+| [3. motion](learn/03-make-it-move.js) | the `frame` number, `Math.sin`, looping across | a rising moon, a drifting cloud |
+| [4. many things](learn/04-lots-of-things.js) | arrays made once in `create`, loops in `draw` | snowfall |
+| [5. depth](learn/05-depth-and-glow.js) | layers at different speeds, glow | mountains at dusk |
+| [6. make it yours](learn/06-make-it-yours.js) | putting it together, what makes a skin good | a lighthouse by the sea |
 
-Keep the preview open beside your editor. After every change: **save, then reload the page.** If something goes
-wrong, the error shows in the preview's window, and in your browser's console (F12, or Cmd+Option+I on a Mac).
-
----
-
-## Lesson 1: first paint ([`learn/01-first-paint.js`](learn/01-first-paint.js))
-
-The canvas is a grid of pixels. **(0, 0) is the top-left corner.** x grows to the right, y grows *downward*,
-so the bottom of the screen is `y = height`.
-
-You draw with `ctx`, the canvas's drawing tool: pick a color, then fill a shape.
-
-```js
-ctx.fillStyle = '#FF8A1F';          // a color: '#RRGGBB', or 'rgba(255, 138, 31, 0.5)' for see-through
-ctx.fillRect(x, y, width, height);   // a rectangle
-```
-
-**Try:** change the sky's color. Add a third rectangle as a little house (the lesson's comment has one to copy).
-
-## Lesson 2: shapes and color ([`learn/02-shapes-and-color.js`](learn/02-shapes-and-color.js))
-
-- **Circles** are paths: `ctx.beginPath()`, then `ctx.arc(x, y, radius, 0, TAU)` (TAU is a full turn), then
-  `ctx.fill()`.
-- **Order matters.** Whatever you draw later covers what you drew before, like paint.
-- **Sizes as fractions** (`width * 0.72`, `Math.min(width, height) * 0.07`) look right on a monitor and on a
-  phone.
-- **Seeded randomness.** `rng(7)` gives the same "random" numbers every time, so your hills don't jump around
-  when someone resizes the window. Change the seed to get other hills.
-
-**Try:** move the moon to the left. Change `rng(7)` to `rng(8)`. Add a second, smaller moon.
-
-## Lesson 3: make it move ([`learn/03-make-it-move.js`](learn/03-make-it-move.js))
-
-`draw(ctx, frame)` is called about 60 times a second with `frame = 1, 2, 3, …`. **Anything you compute from
-`frame` moves.**
-
-- `Math.sin(frame * 0.005)` swings smoothly between -1 and 1. A bigger number means faster.
-- `frame * 0.6` grows forever: something moving across. `wrap(x, width, margin)` brings it back in on the other
-  side.
-
-Always move things with `frame`, never with the clock. With frames, everyone sees exactly the same picture, and
-the "reduced motion" still frame (420) is always the same.
-
-**Try:** make the moon bounce (`0.05` instead of `0.005`). Make the cloud go the other way (`width - …`).
-
-## Lesson 4: lots of things ([`learn/04-lots-of-things.js`](learn/04-lots-of-things.js))
-
-To draw hundreds of things, **make them once in `create`**, as an array of small objects, and **move them all
-in `draw`** with a loop. Making them inside `draw` would redo the work 60 times a second, and they would jump.
-
-Scale how many you make with the screen (`width * height / 4000`), so a phone isn't overloaded.
-
-**Try:** make big flakes fall faster (`speed: r * 0.4`). Turn the snow into rain: thin, fast lines.
-
-## Lesson 5: depth and glow ([`learn/05-depth-and-glow.js`](learn/05-depth-and-glow.js))
-
-Things far away look slow, small and pale. Things near look fast, big and dark. Slide three layers of mountains
-at three speeds, and the screen suddenly feels deep. This is called *parallax*.
-
-The lesson also draws a shape **point by point** (`moveTo`, then `lineTo` in a loop, then `fill`), and adds a
-soft `glow()` behind the mountains.
-
-**Try:** add a fourth, nearest layer. Make it day instead of dusk by changing the gradient's colors.
-
-## Lesson 6: make it yours ([`learn/06-make-it-yours.js`](learn/06-make-it-yours.js))
-
-A small finished scene that uses everything so far. Read it top to bottom, then start your own:
-
-```sh
-npm run new -- my-skin "my skin"
-```
-
-What makes a skin good:
-
-1. **Frame 420 looks finished.** People who ask their computer for less motion only ever see that frame. Tick
-   *reduced motion* in the preview.
-2. **The middle stays calm.** Windows sit there all day. Keep the busy parts near the edges.
-3. **Text reads.** Tick *sample window* in the preview: the palette's `text` color must read easily on
-   `surface`.
-4. **It runs smoothly.** The preview's fps counter should stay near 60 on a laptop.
-
-Then put it on a shelf in [the gallery](gallery/README.md), run `npm run check -- my-skin`, and share it with a
-pull request: this repository is the place to share your skin. See [CONTRIBUTING.md](CONTRIBUTING.md).
-
----
+Then start your own with `npm run new -- my-skin "my skin"`, and [share it](CONTRIBUTING.md). For a short real skin
+to read next, try [`ghosts.js`](skins/ghosts.js).
 
 ## Cheat sheet
 
