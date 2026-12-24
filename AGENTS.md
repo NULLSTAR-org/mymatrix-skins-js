@@ -29,6 +29,9 @@ tools/new.mjs, tools/serve.mjs, preview.html
 
 - `skins/` holds exactly the skins mymatrix ships, byte for byte, plus merged ones waiting to ship. When a skin is
   added, redrawn or retired there, do the same here, and update the table in README.md.
+- Those changes arrive as a pull request from the `sync-mymatrix` branch, opened from the mymatrix side. It leaves
+  merged skins that are still waiting to ship alone. Merge it by fast-forward, never with GitHub's merge button,
+  which makes a commit that breaks the hash rule.
 - Before bringing skins from here into mymatrix, compare both folders: the import overwrites, so an older copy here
   would undo newer work there.
 - When mymatrix's fonts or built-in palette and wallpaper ids change, update FONTS and TAKEN.
