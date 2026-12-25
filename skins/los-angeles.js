@@ -12,7 +12,7 @@ export const skin = {
     order: 42,
     label: 'los angeles',
     wallpaper: 'palms at sunset',
-    font: 'modern',
+    font: 'geometric',
     palette: { bg: '#2B1239', bg2: '#A83F6B', surface: '#2A1337', text: '#FFF1E6', accent: '#FF8F66', accent2: '#FFD37D' },
 };
 

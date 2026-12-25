@@ -11,7 +11,7 @@ export const skin = {
     order: 140,
     label: 'david bowie',
     wallpaper: 'disco ball and lightning',
-    font: 'modern',
+    font: 'geometric',
     palette: { bg: '#0A0012', bg2: '#2A0538', surface: '#12001C', text: '#FBEAF6', accent: '#FF2EA0', accent2: '#C9C9E0' },
 };
 

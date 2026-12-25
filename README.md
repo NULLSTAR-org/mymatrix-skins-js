@@ -71,7 +71,7 @@ These are the skins on mymatrix.fun, in the studio's order.
 | [chess](skins/chess.js) | a cosmic chess match |
 | [pink floyd](skins/pink-floyd.js) | prism and flying pig |
 | [david bowie](skins/david-bowie.js) | disco ball and lightning |
-| [dune](skins/dune.js) | desert planet |
+| [heroes](skins/dune.js) | desert planet |
 | [zombies](skins/zombies.js) | zombie night |
 | [vampires](skins/vampires.js) | the castle at midnight |
 | [ghosts](skins/ghosts.js) | the haunted lake |
@@ -92,7 +92,7 @@ export const skin = {
     order: 1000,                    // its place in the studio's list (lower first)
     label: 'my skin',               // up to 24 characters
     wallpaper: 'my animated scene', // up to 40 characters
-    font: 'modern',                 // nunito | mono | pixel | serif | modern | hand
+    font: 'modern',                 // nunito | mono | pixel | serif | modern | geometric | hand
     palette: {
         bg: '#0B1020',              // the page behind everything
         bg2: '#16213E',             // title bars and gradients

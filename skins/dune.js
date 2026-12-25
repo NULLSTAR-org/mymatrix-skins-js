@@ -1,5 +1,5 @@
 /**
- * The dune skin: a desert planet at dusk, drawn from scratch. Great dunes with knife-sharp crests roll away in amber
+ * The heroes skin (its id stays dune: saved matrices keep it): a desert planet at dusk, drawn from scratch. Great dunes with knife-sharp crests roll away in amber
  * and rose under two pale moons. A line of small walkers crosses the nearest crest, sand smokes off the ridges in
  * the wind, the air glints with spice, and far out something enormous rises from the sand and sinks again.
  */
@@ -9,9 +9,9 @@ import { rng, TAU, lerp, clamp, haze, linear, disc, skyGradient, makeStars, draw
 /** What the studio on mymatrix.fun shows for this skin, and the look it sets in one click. */
 export const skin = {
     order: 150,
-    label: 'dune',
+    label: 'heroes',
     wallpaper: 'desert planet',
-    font: 'serif',
+    font: 'geometric',
     palette: { bg: '#1E1530', bg2: '#6B3A3A', surface: '#24161A', text: '#F6E7D0', accent: '#F2B46B', accent2: '#78BEFF' },
 };
 

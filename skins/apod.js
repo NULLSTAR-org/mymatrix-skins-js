@@ -7,7 +7,7 @@ export const skin = {
     order: 110,
     label: 'nasa apod',
     wallpaper: 'artemis, webb & the spiral galaxy',
-    font: 'modern',
+    font: 'geometric',
     palette: { bg: '#02030A', bg2: '#141033', surface: '#0A0918', text: '#ECEAF7', accent: '#FFD16B', accent2: '#75DFFF' },
 };
 

@@ -15,7 +15,7 @@ export const skin = {
     order: 1000, // where it sits in the studio's list (lower comes first); new skins go at the end
     label: 'my skin', // the button's name, up to 24 characters
     wallpaper: 'my animated scene', // the wallpaper's name, up to 40 characters
-    font: 'modern', // nunito, mono, pixel, serif, modern or hand
+    font: 'modern', // nunito, mono, pixel, serif, modern, geometric or hand
     // The desktop's colors: page background, its second tone, windows, text, and two accents.
     palette: { bg: '#0B1020', bg2: '#16213E', surface: '#141B33', text: '#DDE6FF', accent: '#5EA9FF', accent2: '#F687B3' },
 };

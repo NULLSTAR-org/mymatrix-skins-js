@@ -16,7 +16,7 @@ export const skin = {
     order: 53,
     label: 'dogs',
     wallpaper: 'the good boys\' garage',
-    font: 'modern',
+    font: 'nunito',
     palette: { bg: '#2A1B18', bg2: '#8A4526', surface: '#271E1C', text: '#FFF1DE', accent: '#F28C3E', accent2: '#8DBBD8' },
 };
 

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>mymatrix skins: preview</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&family=JetBrains+Mono:wght@400;700&family=Press+Start+2P&family=Fraunces:wght@400;700&family=Space+Grotesk:wght@400;700&family=Caveat:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&family=JetBrains+Mono:wght@400;700&family=Pixelify+Sans:wght@400;700&family=Fraunces:wght@400;700&family=Space+Grotesk:wght@400;700&family=Jost:wght@400;700&family=Caveat:wght@400;700&display=swap" rel="stylesheet">
     <style>
         :root { --bg: #000; --bg2: #0A0A0C; --surface: #0A0A0C; --text: #E8E8E8; --accent: #ACECC7; --accent2: #D1B5EE; --font: system-ui; }
         * { box-sizing: border-box; }
@@ -51,8 +51,9 @@
         // pixel ratio capped at 2, frame 420 for reduced motion.
         const FONTS = {
             nunito: "'Nunito', system-ui, sans-serif", mono: "'JetBrains Mono', ui-monospace, monospace",
-            pixel: "'Press Start 2P', ui-monospace, monospace", serif: "'Fraunces', Georgia, serif",
-            modern: "'Space Grotesk', system-ui, sans-serif", hand: "'Caveat', 'Comic Sans MS', cursive",
+            pixel: "'Pixelify Sans', ui-monospace, monospace", serif: "'Fraunces', Georgia, serif",
+            modern: "'Space Grotesk', system-ui, sans-serif", geometric: "'Jost', 'Futura', 'Century Gothic', sans-serif",
+            hand: "'Caveat', 'Comic Sans MS', cursive",
         };
         const canvas = document.getElementById('scene');
         const ctx = canvas.getContext('2d');

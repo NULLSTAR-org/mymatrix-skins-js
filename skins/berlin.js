@@ -11,7 +11,7 @@ export const skin = {
     order: 45,
     label: 'berlin',
     wallpaper: 'berlin after dark',
-    font: 'mono',
+    font: 'geometric',
     palette: { bg: '#0E1216', bg2: '#28343C', surface: '#13181D', text: '#F0F1EC', accent: '#FFD60A', accent2: '#FF6B97' },
 };
 
