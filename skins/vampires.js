@@ -1,11 +1,11 @@
 /**
- * The vampires skin: a gothic night drawn from scratch. A castle of thin spires stands on a crag in front of a huge
- * blood moon, its windows burning red. The count waits on the terrace, his cape stirring and his eyes glowing;
- * bats stream out of the towers, fog crawls between the graves, candles flicker beside a bush of dark roses, and
- * far lightning lights the clouds from behind now and then.
+ * The vampires skin: the castle at midnight, drawn from scratch. Thin gothic spires rise from a crag in front of an
+ * enormous garnet moon, a few windows still awake. A long arched bridge leads to the gate, with one caped figure
+ * standing on it, and all of it lies mirrored in the lake. Bats circle the towers and mist walks over the water.
  */
 
-import { rng, TAU, lerp, clamp, glow, skyGradient, makeStars, drawStars, wrap } from './scene-kit.js';
+import { rng, TAU, clamp, glow, haze, linear, disc, skyGradient, makeStars, drawStars, makeClouds, drawClouds, makeRidge, fillUnder, makeGlints, drawGlints,
+    vignette } from './scene-kit.js';
 
 /** What the studio on mymatrix.fun shows for this skin, and the look it sets in one click. */
 export const skin = {
@@ -16,410 +16,188 @@ export const skin = {
     palette: { bg: '#0C0408', bg2: '#3B0A18', surface: '#16070C', text: '#F7EAE4', accent: '#FF5266', accent2: '#DDB56E' },
 };
 
-const INK = '#0B0509';
-
-function drawBat(ctx, x, y, s, flap) {
-    const lift = Math.sin(flap) * s * 0.42;
-    ctx.beginPath();
-    ctx.moveTo(x, y - s * 0.12);
-    for (const side of [1, -1]) {
-        const tip = [x + side * s, y - lift];
-        if (side > 0) {
-            ctx.quadraticCurveTo(x + s * 0.42, y - s * 0.34 - lift, ...tip);
-            ctx.quadraticCurveTo(x + s * 0.76, y + s * 0.02 - lift * 0.5, x + s * 0.62, y + s * 0.2 - lift * 0.4);
-            ctx.quadraticCurveTo(x + s * 0.44, y + s * 0.02, x + s * 0.3, y + s * 0.2);
-            ctx.quadraticCurveTo(x + s * 0.18, y + s * 0.08, x, y + s * 0.3);
-        } else {
-            ctx.quadraticCurveTo(x - s * 0.18, y + s * 0.08, x - s * 0.3, y + s * 0.2);
-            ctx.quadraticCurveTo(x - s * 0.44, y + s * 0.02, x - s * 0.62, y + s * 0.2 - lift * 0.4);
-            ctx.quadraticCurveTo(x - s * 0.76, y + s * 0.02 - lift * 0.5, ...tip);
-            ctx.quadraticCurveTo(x - s * 0.42, y - s * 0.34 - lift, x - s * 0.08, y - s * 0.12);
-        }
-    }
-    // the ears
-    ctx.lineTo(x - s * 0.1, y - s * 0.3);
-    ctx.lineTo(x, y - s * 0.17);
-    ctx.lineTo(x + s * 0.1, y - s * 0.3);
-    ctx.fill();
-}
-
-// A pointed window, lit from inside.
-function drawWindow(ctx, x, y, w, h, light) {
-    ctx.fillStyle = `rgba(255, 74, 60, ${light})`;
-    ctx.beginPath();
-    ctx.moveTo(x - w / 2, y + h);
-    ctx.lineTo(x - w / 2, y + h * 0.4);
-    ctx.quadraticCurveTo(x - w / 2, y + h * 0.12, x, y);
-    ctx.quadraticCurveTo(x + w / 2, y + h * 0.12, x + w / 2, y + h * 0.4);
-    ctx.lineTo(x + w / 2, y + h);
-    ctx.fill();
-    ctx.fillStyle = `rgba(255, 196, 110, ${light * 0.85})`;
-    ctx.fillRect(x - w * 0.22, y + h * 0.42, w * 0.44, h * 0.58);
-    ctx.fillStyle = INK;
-    ctx.fillRect(x - w * 0.05, y, w * 0.1, h);
-    ctx.fillRect(x - w / 2, y + h * 0.58, w, h * 0.05);
-}
-
-// The castle's towers: [x, half width, height, roof height], in parts of its size.
+// Towers: [x, foot, width, wall height, roof height] in a box about 2 wide, standing on 0.
 const TOWERS = [
-    [-0.44, 0.05, 0.36, 0.2], [-0.29, 0.07, 0.52, 0.26], [-0.12, 0.05, 0.62, 0.24], [0.03, 0.095, 0.7, 0.36],
-    [0.18, 0.045, 0.56, 0.22], [0.31, 0.07, 0.44, 0.24], [0.45, 0.045, 0.3, 0.17],
+    [-0.02, 0, 0.2, 0.98, 0.62], [-0.2, 0, 0.13, 0.74, 0.44], [0.17, 0, 0.14, 0.8, 0.5], [-0.36, 0, 0.12, 0.5, 0.36], [0.34, 0, 0.12, 0.58, 0.4],
+    [0.5, 0, 0.1, 0.36, 0.3], [-0.5, 0, 0.09, 0.28, 0.26], [0.085, 0.72, 0.05, 0.36, 0.26], [-0.115, 0.62, 0.05, 0.34, 0.24], [0.27, 0.42, 0.045, 0.3, 0.2],
+        [-0.29, 0.36, 0.045, 0.26, 0.18],
 ];
+const WALLS = [[-0.52, 0.2], [-0.3, 0.4], [-0.1, 0.62], [0.12, 0.5], [0.3, 0.3]];
+const WINDOWS = [[-0.02, 0.8, 1], [-0.02, 0.56, 1.2], [-0.2, 0.6, 0.8], [0.17, 0.64, 0.9], [0.34, 0.44, 0.8], [-0.36, 0.38, 0.8], [0.17, 0.36, 0.8],
+    [0.5, 0.25, 0.6], [0.06, 0.3, 0.8], [-0.12, 0.3, 0.8]];
 
-function drawCastle(ctx, x, base, size, frame) {
-    const stone = ctx.createLinearGradient(x - size * 0.5, 0, x + size * 0.5, 0);
-    stone.addColorStop(0, '#241019');
-    stone.addColorStop(0.55, '#150911');
-    stone.addColorStop(1, '#0C060B');
-    ctx.fillStyle = stone;
-    // the crag it stands on
+function drawCastle(ctx, x, base, k, frame) {
     ctx.beginPath();
-    ctx.moveTo(x - size * 1.05, base + size * 0.34);
-    for (const [dx, dy] of [[-0.86, 0.2], [-0.72, 0.17], [-0.6, 0.03], [-0.5, -0.02], [0.52, -0.02], [0.6, 0.06], [0.7, 0.1], [0.8, 0.24], [0.98, 0.34]]) ctx.lineTo(x + dx * size, base + dy * size);
-    ctx.lineTo(x + size * 1.15, base + size);
-    ctx.lineTo(x - size * 1.2, base + size);
-    ctx.fill();
-    // the walls between the towers, with battlements
-    ctx.fillRect(x - size * 0.46, base - size * 0.24, size * 0.92, size * 0.26);
-    for (let k = 0; k < 23; k += 1) ctx.fillRect(x - size * 0.46 + k * size * 0.041, base - size * 0.265, size * 0.022, size * 0.03);
-    for (const [u, half, h, roof] of TOWERS) {
-        const tx = x + u * size;
-        const w = half * size;
-        const eaves = base - h * size;
-        ctx.fillRect(tx - w, eaves, w * 2, h * size + 2);
-        ctx.fillRect(tx - w * 1.18, eaves - size * 0.004, w * 2.36, size * 0.028);
-        ctx.beginPath();
-        ctx.moveTo(tx - w * 1.28, eaves);
-        ctx.quadraticCurveTo(tx - w * 0.28, eaves - roof * size * 0.36, tx, eaves - roof * size);
-        ctx.quadraticCurveTo(tx + w * 0.28, eaves - roof * size * 0.36, tx + w * 1.28, eaves);
-        ctx.fill();
-        ctx.fillRect(tx - 0.8, eaves - roof * size - size * 0.045, 1.6, size * 0.05);
+    for (const [tx, foot, w, wall, roof] of TOWERS) {
+        const [l, r] = [x + (tx - w / 2) * k, x + (tx + w / 2) * k];
+        const eave = base - (foot + wall) * k;
+        const lip = w * 0.13 * k;
+        ctx.moveTo(l, base - foot * k + 2);
+        ctx.lineTo(l, eave + lip);
+        ctx.lineTo(l - lip, eave);
+        // the spire bows in a little on its way up
+        ctx.quadraticCurveTo(x + (tx - w * 0.16) * k, eave - roof * 0.36 * k, x + tx * k, eave - roof * k);
+        ctx.quadraticCurveTo(x + (tx + w * 0.16) * k, eave - roof * 0.36 * k, r + lip, eave);
+        ctx.lineTo(r, eave + lip);
+        ctx.lineTo(r, base - foot * k + 2);
+        ctx.closePath();
+        ctx.rect(x + tx * k - 0.6, eave - (roof + 0.07) * k, 1.2, 0.08 * k);
     }
-    TOWERS.forEach(([u, half, h], i) => {
-        const light = 0.72 + 0.16 * Math.sin(frame * 0.03 + i * 2.1) + 0.08 * Math.sin(frame * 0.11 + i);
-        const tx = x + u * size;
-        const w = half * size * 0.62;
-        glow(ctx, tx, base - h * size + w * 2.2, w * 4, '255, 60, 50', 0.32 * light);
-        drawWindow(ctx, tx, base - h * size + w, w, w * 2.3, light);
-        if (h > 0.5) drawWindow(ctx, tx, base - h * size + w * 5.2, w * 0.8, w * 1.8, light * 0.8);
-    });
-    // the great door
-    const d = size * 0.075;
-    glow(ctx, x + size * 0.03, base - d * 0.7, d * 3, '255, 90, 50', 0.4);
-    drawWindow(ctx, x + size * 0.03, base - d * 1.9, d * 1.1, d * 1.95, 0.92);
+    for (const [wx, top] of WALLS) {
+        ctx.rect(x + wx * k, base - top * k, 0.23 * k, top * k + 2);
+        for (let i = 0; i < 5; i += 1) ctx.rect(x + (wx + i * 0.048) * k, base - (top + 0.024) * k, 0.027 * k, 0.03 * k);
+    }
+    ctx.fill('nonzero');
+    for (const [i, [wx, wy, size]] of WINDOWS.entries()) {
+        const a = 0.78 + 0.22 * Math.sin(frame * 0.017 + i * 2.1);
+        const [w, h] = [0.017 * size * k, 0.07 * size * k];
+        const [cx, cy] = [x + wx * k, base - wy * k];
+        haze(ctx, cx, cy, h * 1.5, h * 1.6, '255, 120, 70', 0.4 * a);
+        ctx.fillStyle = linear(ctx, 0, cy - h / 2, 0, cy + h / 2, [[0, `rgba(255, 150, 84, ${a})`], [1, `rgba(255, 220, 150, ${a})`]]);
+        ctx.beginPath();
+        ctx.moveTo(cx - w, cy + h / 2);
+        ctx.lineTo(cx - w, cy - h * 0.15);
+        ctx.quadraticCurveTo(cx - w, cy - h * 0.38, cx, cy - h / 2);
+        ctx.quadraticCurveTo(cx + w, cy - h * 0.38, cx + w, cy - h * 0.15);
+        ctx.lineTo(cx + w, cy + h / 2);
+        ctx.fill();
+    }
 }
 
-// The count, about 200 units tall, standing at (0, 0).
-function drawCount(ctx, x, y, s, frame) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(s, s);
-    const wind = (k) => Math.sin(frame * 0.028 + k) * 7;
-    // the cape, dark outside and red within, blown to one side
-    const lining = ctx.createLinearGradient(-60, 0, 100, 0);
-    lining.addColorStop(0, '#5E0A18');
-    lining.addColorStop(0.6, '#B3152B');
-    lining.addColorStop(1, '#6A0C1B');
-    ctx.fillStyle = lining;
+function drawBat(ctx, x, y, size, flap) {
+    const lift = flap * size * 0.5;
     ctx.beginPath();
-    ctx.moveTo(-14, -158);
-    ctx.quadraticCurveTo(-46, -110, -52 + wind(0), 0);
-    ctx.lineTo(74 + wind(1), -4);
-    ctx.quadraticCurveTo(104 + wind(2), -36, 96 + wind(1.4), -52);
-    ctx.quadraticCurveTo(50, -92, 14, -158);
-    ctx.fill();
-    ctx.fillStyle = '#12080F';
-    ctx.beginPath();
-    ctx.moveTo(-16, -160);
-    ctx.quadraticCurveTo(-52, -112, -60 + wind(0), 0);
-    ctx.lineTo(-26 + wind(0.5) * 0.5, 0);
-    ctx.quadraticCurveTo(-26, -90, -10, -148);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(14, -160);
-    ctx.quadraticCurveTo(54, -96, 104 + wind(1.4), -56);
-    ctx.quadraticCurveTo(82 + wind(1), -48, 72 + wind(1), -34);
-    ctx.quadraticCurveTo(34, -86, 10, -146);
-    ctx.fill();
-    // the body: a long coat, a red waistcoat, a white shirt front
-    ctx.fillStyle = '#0D070D';
-    ctx.beginPath();
-    ctx.moveTo(-17, -148);
-    ctx.lineTo(17, -148);
-    ctx.lineTo(16, -86);
-    ctx.lineTo(20, 0);
-    ctx.lineTo(3, 0);
-    ctx.lineTo(0, -66);
-    ctx.lineTo(-3, 0);
-    ctx.lineTo(-20, 0);
-    ctx.lineTo(-16, -86);
-    ctx.fill();
-    ctx.fillStyle = '#8E1226';
-    ctx.beginPath();
-    ctx.moveTo(-9, -146);
-    ctx.lineTo(9, -146);
-    ctx.lineTo(6, -94);
-    ctx.lineTo(0, -88);
-    ctx.lineTo(-6, -94);
-    ctx.fill();
-    ctx.fillStyle = '#F3E9E6';
-    ctx.beginPath();
-    ctx.moveTo(-7, -148);
-    ctx.lineTo(7, -148);
-    ctx.lineTo(0, -122);
-    ctx.fill();
-    ctx.fillStyle = '#DDB56E';
-    ctx.beginPath();
-    ctx.arc(0, -138, 3, 0, TAU);
-    ctx.fill();
-    // the tall collar
-    ctx.fillStyle = '#A51429';
-    ctx.beginPath();
-    ctx.moveTo(-10, -146);
-    ctx.lineTo(-29, -183);
-    ctx.lineTo(-12, -166);
-    ctx.lineTo(12, -166);
-    ctx.lineTo(29, -183);
-    ctx.lineTo(10, -146);
-    ctx.fill();
-    // the face, pale and sharp
-    ctx.fillStyle = '#E9DCDD';
-    ctx.beginPath();
-    ctx.moveTo(-11, -180);
-    ctx.lineTo(-10, -164);
-    ctx.lineTo(0, -151);
-    ctx.lineTo(10, -164);
-    ctx.lineTo(11, -180);
-    ctx.fill();
-    for (const side of [-1, 1]) {
-        ctx.beginPath();
-        ctx.moveTo(side * 10, -174);
-        ctx.lineTo(side * 16, -181);
-        ctx.lineTo(side * 10, -167);
-        ctx.fill();
+    ctx.moveTo(x, y - size * 0.14);
+    for (const side of [1, -1]) {
+        ctx.moveTo(x, y - size * 0.12);
+        ctx.quadraticCurveTo(x + side * size * 0.4, y - size * 0.3 - lift, x + side * size, y - lift);
+        ctx.quadraticCurveTo(x + side * size * 0.8, y - lift * 0.5 + size * 0.02, x + side * size * 0.66, y + size * 0.2 - lift * 0.4);
+        ctx.quadraticCurveTo(x + side * size * 0.48, y + size * 0.02 - lift * 0.2, x + side * size * 0.32, y + size * 0.24);
+        ctx.quadraticCurveTo(x + side * size * 0.16, y + size * 0.1, x, y + size * 0.28);
     }
-    ctx.fillStyle = '#0D070D';
-    ctx.beginPath();
-    ctx.moveTo(-12, -172);
-    ctx.quadraticCurveTo(-15, -194, 0, -194);
-    ctx.quadraticCurveTo(15, -194, 12, -172);
-    ctx.lineTo(8, -182);
-    ctx.lineTo(0, -175);
-    ctx.lineTo(-8, -182);
-    ctx.fill();
-    const stare = 0.75 + 0.25 * Math.sin(frame * 0.04);
-    for (const side of [-1, 1]) {
-        glow(ctx, side * 4.6, -170, 7, '255, 40, 40', 0.4 * stare);
-        ctx.fillStyle = '#FF3B3B';
-        ctx.beginPath();
-        ctx.ellipse(side * 4.6, -170, 2.4, 1.3, side * 0.35, 0, TAU);
-        ctx.fill();
-    }
-    ctx.strokeStyle = '#6A1020';
-    ctx.lineWidth = 1.3;
-    ctx.beginPath();
-    ctx.moveTo(-4.5, -160.5);
-    ctx.quadraticCurveTo(0, -158.6, 4.5, -160.5);
-    ctx.stroke();
-    ctx.fillStyle = '#FFFFFF';
-    for (const side of [-1, 1]) {
-        ctx.beginPath();
-        ctx.moveTo(side * 3.6, -160.4);
-        ctx.lineTo(side * 2.7, -156.2);
-        ctx.lineTo(side * 1.8, -159.8);
-        ctx.fill();
-    }
-    ctx.restore();
-}
-
-function drawGrave(ctx, { x, y, s, kind, lean }) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(lean);
-    ctx.fillStyle = '#2A141E';
-    if (kind) {
-        ctx.fillRect(-s * 0.09, -s, s * 0.18, s * 1.1);
-        ctx.fillRect(-s * 0.32, -s * 0.76, s * 0.64, s * 0.17);
-    } else {
-        ctx.fillRect(-s * 0.3, -s * 0.62, s * 0.6, s * 0.75);
-        ctx.beginPath();
-        ctx.arc(0, -s * 0.62, s * 0.3, Math.PI, TAU);
-        ctx.fill();
-        ctx.fillStyle = 'rgba(255, 130, 120, 0.16)';
-        ctx.fillRect(-s * 0.3, -s * 0.62, s * 0.05, s * 0.7);
-        ctx.fillRect(-s * 0.13, -s * 0.56, s * 0.26, s * 0.04);
-        ctx.fillRect(-s * 0.13, -s * 0.45, s * 0.26, s * 0.04);
-    }
-    ctx.restore();
-}
-
-function drawRose(ctx, x, y, r) {
-    ctx.fillStyle = '#7D0E20';
-    for (let k = 0; k < 5; k += 1) {
-        const a = (k / 5) * TAU;
-        ctx.beginPath();
-        ctx.arc(x + Math.cos(a) * r * 0.52, y + Math.sin(a) * r * 0.46, r * 0.62, 0, TAU);
-        ctx.fill();
-    }
-    ctx.fillStyle = '#C81D38';
-    ctx.beginPath();
-    ctx.arc(x, y - r * 0.08, r * 0.68, 0, TAU);
-    ctx.fill();
-    ctx.strokeStyle = '#6A0A1A';
-    ctx.lineWidth = r * 0.14;
-    ctx.beginPath();
-    ctx.arc(x, y - r * 0.08, r * 0.42, 0.4, 4.4);
-    ctx.moveTo(x + r * 0.16, y - r * 0.06);
-    ctx.arc(x, y - r * 0.08, r * 0.17, 0, 4);
-    ctx.stroke();
-}
-
-function drawCandle(ctx, { x, y, h, phase }, frame) {
-    const w = h * 0.2;
-    ctx.fillStyle = '#E9D6C4';
-    ctx.fillRect(x - w / 2, y - h, w, h);
-    ctx.fillRect(x - w * 0.5, y - h * 0.9, w * 0.3, h * 0.4);
-    ctx.fillStyle = 'rgba(80, 10, 20, 0.35)';
-    ctx.fillRect(x + w * 0.16, y - h, w * 0.34, h);
-    const flick = Math.sin(frame * 0.13 + phase) * 0.5 + Math.sin(frame * 0.07 + phase * 2) * 0.5;
-    glow(ctx, x, y - h - w, w * 7, '255, 150, 70', 0.42 + 0.05 * flick);
-    ctx.fillStyle = '#FFD68A';
-    ctx.beginPath();
-    ctx.moveTo(x - w * 0.3, y - h - w * 0.2);
-    ctx.quadraticCurveTo(x - w * 0.42, y - h - w * 0.9, x + flick * w * 0.3, y - h - w * (1.9 + flick * 0.15));
-    ctx.quadraticCurveTo(x + w * 0.42, y - h - w * 0.9, x + w * 0.3, y - h - w * 0.2);
     ctx.fill();
 }
 
 export default {
     create({ width, height }) {
         const random = rng(1897);
-        const phone = width < 700;
-        const small = Math.min(width, height);
-        const stars = makeStars(random, width, height, { count: 80, share: 0.5, maxSize: 1.1 });
-        const size = Math.min(height * 0.58, width * (phone ? 0.86 : 0.5));
-        const castle = { x: width * (phone ? 0.56 : 0.66), y: height * (phone ? 0.68 : 0.72) };
-        const moon = { x: castle.x - size * 0.08, y: castle.y - size * 0.66, r: size * 0.46 };
-        const spots = Array.from({ length: 9 }, () => {
-            const a = random() * TAU;
-            const d = Math.sqrt(random()) * 0.78;
-            return [Math.cos(a) * d, Math.sin(a) * d, 0.05 + random() * 0.12];
+        const s = clamp(Math.min(width / 1200, height / 900), 0.5, 1.7);
+        const phone = width < 600;
+        const lake = height * 0.77;
+        const cx = width * (phone ? 0.56 : 0.64);
+        const k = Math.min(height * 0.31, width * 0.62);
+        const base = lake - height * 0.115;
+        const moon = { x: cx - k * 0.12, y: height * 0.36, r: Math.min(height * 0.265, width * 0.44) };
+        const stars = makeStars(random, width, height, { count: 80, share: 0.55, maxSize: 0.8 });
+        const clouds = makeClouds(random, 9, 0.12, 0.6, { size: 1.4, speed: 0.09 });
+        const mist = makeClouds(random, 9, 0.75, 0.83, { size: 1.3, speed: 0.12 });
+        const far = makeRidge(random, width, lake, height * 0.17, { rough: 0.55 });
+        const near = makeRidge(random, width, lake + 3, height * 0.075, { rough: 0.55 });
+        const crag = Array.from({ length: 41 }, (_, i) => {
+            const t = i / 40;
+            const u = Math.abs(t * 2 - 1);
+            const rise = u < 0.52 ? 1 : 1 - ((u - 0.52) / 0.48) ** 0.75;
+            return [cx + (t * 2 - 1) * k * 1.12, lake + 4 - rise * (lake - base + 3) - (u < 0.52 ? 0 : random() * 10 * s * rise)];
         });
-        const clouds = Array.from({ length: 10 }, () => ({ x: random() * width, y: height * (0.08 + random() * 0.4), w: width * (0.12 + random() * 0.18) + 60, speed: 0.08 + random() * 0.14 }));
-        const bats = Array.from({ length: phone ? 16 : 30 }, () => ({
-            start: random(),
-            speed: 0.0011 + random() * 0.0009,
-            bend: random(),
-            s: small * (0.012 + random() * 0.026),
-            phase: random() * TAU,
-        }));
-        const ground = height * 0.88;
-        const graves = Array.from({ length: phone ? 5 : 11 }, (_, i) => ({
-            x: width * ((phone ? 0.4 : 0.3) + ((i + random() * 0.6) / (phone ? 5 : 11)) * 0.68),
-            y: ground + random() * height * 0.045,
-            s: small * (0.05 + random() * 0.035),
-            kind: random() < 0.4,
-            lean: (random() - 0.5) * 0.22,
-        }));
-        const fog = Array.from({ length: 12 }, (_, i) => ({
-            x: random() * width,
-            y: lerp(height * 0.76, height * 0.99, i / 11),
-            w: width * (0.2 + random() * 0.25) + 90,
-            speed: (i % 2 ? 1 : -1) * (0.12 + random() * 0.2),
-            phase: random() * TAU,
-        }));
-        const man = { x: width * (phone ? 0.2 : 0.15), y: height * 0.9, s: (height * (phone ? 0.26 : 0.4)) / 200 };
-        const corner = phone ? width * 0.8 : width * 0.9;
-        const roses = Array.from({ length: 13 }, () => ({ x: corner + (random() - 0.5) * small * 0.32, y: height * (0.93 + random() * 0.07), r: small * (0.014 + random() * 0.012) }));
-        const candles = [-0.27, -0.22, -0.18].map((u, i) => ({ x: corner + u * small, y: height * 0.975, h: small * (0.075 - i * 0.017), phase: i * 2 }));
+        const bats = Array.from({ length: 11 }, () => ({ r: 0.7 + random() * 0.9, tilt: 0.22 + random() * 0.2, a: random() * TAU, speed: 0.0028 + random() * 0.0022,
+            size: (7 + random() * 9) * s, phase: random() * TAU }));
+        const glints = makeGlints(random, 110);
+        const span = 58 * s;
+        const deck = lake - height * 0.05;
+        const bridgeEnd = cx - k * 0.72;
+
+        const drawLand = (ctx, frame) => {
+            fillUnder(ctx, far, lake, linear(ctx, 0, lake - height * 0.17, 0, lake, [[0, '#4A1022'], [1, '#7A2030']]));
+            haze(ctx, width / 2, lake, width * 0.8, 54 * s, '232, 92, 84', 0.24);
+            fillUnder(ctx, near, lake, '#26080F');
+            ctx.fillStyle = '#12050B';
+            drawCastle(ctx, cx, base, k, frame);
+            fillUnder(ctx, crag, lake, linear(ctx, 0, base, 0, lake, [[0, '#12050B'], [1, '#1E0810']]));
+            // the bridge: narrow arches walking out to the shore
+            ctx.fillStyle = '#1A0710';
+            ctx.beginPath();
+            ctx.moveTo(-10, deck);
+            ctx.lineTo(bridgeEnd, deck);
+            ctx.lineTo(cx - k * 0.5, base + 6 * s);
+            ctx.lineTo(cx - k * 0.4, lake);
+            ctx.lineTo(-10, lake);
+            ctx.closePath();
+            for (let x = bridgeEnd - span * 0.4; x > -span; x -= span) {
+                ctx.moveTo(x + span * 0.36, lake + 1);
+                ctx.lineTo(x + span * 0.36, deck + 24 * s);
+                ctx.quadraticCurveTo(x + span * 0.34, deck + 11 * s, x, deck + 7 * s);
+                ctx.quadraticCurveTo(x - span * 0.34, deck + 11 * s, x - span * 0.36, deck + 24 * s);
+                ctx.lineTo(x - span * 0.36, lake + 1);
+                ctx.closePath();
+            }
+            ctx.fill('evenodd');
+            ctx.fillRect(-10, deck - 4 * s, bridgeEnd + 10, 1.6 * s);
+            for (let x = bridgeEnd; x > 0; x -= 8 * s) ctx.fillRect(x, deck - 4 * s, 1.2 * s, 5 * s);
+            // the count, small and very still; only the cape moves
+            const fx = Math.max(bridgeEnd - (phone ? 26 : 190) * s, 24);
+            const h = 38 * s;
+            const stir = Math.sin(frame * 0.014) * 3 * s;
+            ctx.fillStyle = '#0B0307';
+            ctx.beginPath();
+            ctx.moveTo(fx - 1.5 * s, deck - h * 0.82);
+            ctx.quadraticCurveTo(fx - 8 * s, deck - h * 0.55, fx - 12 * s - stir, deck - 1);
+            ctx.lineTo(fx + 7 * s, deck);
+            ctx.quadraticCurveTo(fx + 7 * s, deck - h * 0.5, fx + 2 * s, deck - h * 0.82);
+            ctx.lineTo(fx + 5 * s, deck - h * 0.92);
+            ctx.lineTo(fx, deck - h * 0.84);
+            ctx.lineTo(fx - 5 * s, deck - h * 0.92);
+            ctx.fill();
+            disc(ctx, fx, deck - h * 0.91, 3 * s, '#0B0307');
+        };
 
         return {
             draw(ctx, frame) {
-                skyGradient(ctx, width, height, [[0, '#0B0308'], [0.4, '#2A0813'], [0.75, '#5E1020']]);
-                drawStars(ctx, stars, frame, '255, 220, 215', 0.55);
+                skyGradient(ctx, width, lake, [[0, '#0B0308'], [0.35, '#260814'], [0.7, '#5A1424'], [1, '#9C3034']]);
+                drawStars(ctx, stars, frame, '255, 214, 206', 0.5);
 
-                glow(ctx, moon.x, moon.y, moon.r * 2.5, '255, 60, 50', 0.42 + 0.04 * Math.sin(frame * 0.015));
-                const face = ctx.createRadialGradient(moon.x - moon.r * 0.3, moon.y - moon.r * 0.3, moon.r * 0.1, moon.x, moon.y, moon.r);
-                face.addColorStop(0, '#FF9A78');
-                face.addColorStop(0.55, '#DE3B36');
-                face.addColorStop(1, '#8E1424');
-                ctx.fillStyle = face;
+                const { x, y, r } = moon;
+                haze(ctx, x, y, r * 2.5, r * 2.3, '255, 74, 66', 0.42);
+                const face = ctx.createRadialGradient(x - r * 0.25, y - r * 0.3, r * 0.1, x, y, r);
+                for (const [at, c] of [[0, '#FFC9A0'], [0.4, '#F47A5E'], [0.8, '#CC3A40'], [1, '#A3262F']]) face.addColorStop(at, c);
+                disc(ctx, x, y, r, face);
+                ctx.save();
                 ctx.beginPath();
-                ctx.arc(moon.x, moon.y, moon.r, 0, TAU);
-                ctx.fill();
-                ctx.fillStyle = 'rgba(110, 12, 28, 0.32)';
-                for (const [dx, dy, r] of spots) {
-                    ctx.beginPath();
-                    ctx.ellipse(moon.x + dx * moon.r, moon.y + dy * moon.r, r * moon.r, r * moon.r * 0.8, dx, 0, TAU);
-                    ctx.fill();
+                ctx.arc(x, y, r, 0, TAU);
+                ctx.clip();
+                for (const [dx, dy, q] of [[-0.4, -0.28, 0.36], [0.08, -0.48, 0.24], [0.42, -0.12, 0.34], [-0.52, 0.24, 0.26], [0.55, 0.36, 0.22],
+                    [-0.14, 0.12, 0.2]]) haze(ctx, x + dx * r, y + dy * r, q * r * 1.35, q * r, '130, 18, 34', 0.36);
+                ctx.restore();
+                drawClouds(ctx, clouds, frame, width, height, '44, 8, 20', 0.55);
+                drawClouds(ctx, clouds.slice(0, 4), frame + 500, width, height * 0.98, '255, 128, 104', 0.13);
+
+                drawLand(ctx, frame);
+                ctx.fillStyle = '#140409';
+                for (const b of bats) {
+                    const a = b.a + frame * b.speed;
+                    const bx = cx + Math.cos(a) * b.r * k * 0.95;
+                    const by = base - k * 1.05 + Math.sin(a) * b.r * k * b.tilt - Math.sin(a * 3 + b.phase) * 12 * s;
+                    drawBat(ctx, bx, by, b.size * (1 + 0.25 * Math.sin(a)), Math.sin(frame * 0.16 + b.phase));
                 }
 
-                // far lightning, a slow swell of light behind the clouds
-                const storm = frame % 900;
-                const light = storm < 70 ? Math.sin((storm / 70) * Math.PI) * 0.4 : 0;
-                if (light) glow(ctx, width * 0.18, height * 0.24, small * 0.7, '255, 170, 190', light);
-                for (const { x, y, w, speed } of clouds) {
-                    const cx = wrap(x + frame * speed, width, w);
-                    ctx.fillStyle = 'rgba(24, 6, 14, 0.42)';
-                    ctx.beginPath();
-                    ctx.ellipse(cx, y, w, w * 0.055, 0, 0, TAU);
-                    ctx.ellipse(cx + w * 0.2, y - w * 0.04, w * 0.55, w * 0.06, 0, 0, TAU);
-                    ctx.fill();
-                }
-
-                drawCastle(ctx, castle.x, castle.y, size, frame);
-
-                // bats: out of the towers, across the moon and past us
-                ctx.fillStyle = INK;
-                for (const { start, speed, bend, s, phase } of bats) {
-                    const t = (start + frame * speed) % 1;
-                    const x = lerp(castle.x, width * (bend - 0.35) * 1.5, t ** 1.2) + Math.sin(t * 9 + phase) * small * 0.07;
-                    const y = lerp(castle.y - size * 0.72, height * (0.05 + bend * 0.45), t) - Math.sin(t * Math.PI) * height * 0.12 + Math.sin(frame * 0.05 + phase) * 6;
-                    drawBat(ctx, x, y, s * (0.35 + t * 1.5), frame * 0.26 + phase);
-                }
-
-                // the graveyard
-                ctx.fillStyle = '#160A11';
+                // the lake, with the whole shore upside down in it
+                ctx.fillStyle = linear(ctx, 0, lake, 0, height, [[0, '#8A2A30'], [0.35, '#4A1220'], [1, '#10040A']]);
+                ctx.fillRect(0, lake, width, height - lake);
+                ctx.save();
                 ctx.beginPath();
-                ctx.moveTo(0, height);
-                for (let x = 0; x <= width + 40; x += 40) ctx.lineTo(x, ground + Math.sin(x * 0.006 + 2) * height * 0.014);
-                ctx.lineTo(width + 40, height);
-                ctx.fill();
-                for (const grave of graves) drawGrave(ctx, grave);
-                for (const { x, y, w, speed, phase } of fog) {
-                    const fx = wrap(x + frame * speed, width, w);
-                    ctx.fillStyle = `rgba(214, 150, 160, ${0.055 + 0.02 * Math.sin(frame * 0.012 + phase)})`;
-                    ctx.beginPath();
-                    ctx.ellipse(fx, y, w, height * 0.026, 0, 0, TAU);
-                    ctx.ellipse(fx + w * 0.25, y - height * 0.012, w * 0.6, height * 0.022, 0, 0, TAU);
-                    ctx.fill();
-                }
-
-                // the terrace and the count
-                ctx.fillStyle = '#1D0D15';
-                ctx.fillRect(man.x - man.s * 150, man.y, man.s * 300, height - man.y);
-                ctx.fillStyle = '#3A1A26';
-                ctx.fillRect(man.x - man.s * 158, man.y - man.s * 3, man.s * 316, man.s * 10);
-                drawCount(ctx, man.x, man.y, man.s, frame);
-
-                // the roses and the candles
-                ctx.fillStyle = '#12201A';
-                for (const { x, y, r } of roses) {
-                    ctx.beginPath();
-                    ctx.ellipse(x + r, y + r, r * 2, r * 1.1, 0.5, 0, TAU);
-                    ctx.ellipse(x - r, y + r * 0.8, r * 1.9, r, -0.6, 0, TAU);
-                    ctx.fill();
-                }
-                for (const { x, y, r } of roses) drawRose(ctx, x, y, r);
-                for (const candle of candles) drawCandle(ctx, candle, frame);
-                // a drop of something red on its way down the moonlight
-                const drop = clamp((frame % 420) / 90, 0, 1);
-                if (drop < 1) {
-                    ctx.fillStyle = `rgba(200, 24, 48, ${1 - drop * 0.4})`;
-                    ctx.beginPath();
-                    ctx.ellipse(man.x + 3 * man.s, man.y - (155 - drop * drop * 150) * man.s, 1.5 * man.s, 2.6 * man.s, 0, 0, TAU);
-                    ctx.fill();
-                }
+                ctx.rect(0, lake, width, height - lake);
+                ctx.clip();
+                ctx.translate(0, lake * 1.42);
+                ctx.scale(1, -0.42);
+                ctx.globalAlpha = 0.6;
+                drawLand(ctx, frame);
+                ctx.restore();
+                ctx.fillStyle = linear(ctx, 0, lake, 0, height, [[0, 'rgba(24, 6, 14, 0)'], [1, 'rgba(12, 3, 8, 0.9)']]);
+                ctx.fillRect(0, lake, width, height - lake);
+                haze(ctx, x, lake + 30 * s, r * 0.8, 70 * s, '255, 110, 84', 0.24);
+                drawGlints(ctx, glints, frame, { x, y0: lake + 5, y1: height, near: r * 0.5, far: r * 0.85, color: '255, 156, 118', alpha: 0.6 });
+                drawClouds(ctx, mist, frame, width, height, '236, 150, 142', 0.26);
+                glow(ctx, cx - k * 0.02, base - k * 0.1, k * 0.16, '255, 130, 74', 0.22);
+                vignette(ctx, width, height, '8, 0, 5', 0.5);
             },
         };
     },
