@@ -1,194 +1,192 @@
 /**
- * The david bowie skin: a pop stage at its loudest, an homage drawn from scratch (no likeness, photos or lyrics).
- * A mirrored disco ball turns high above, throwing sweeping beams and flecks of light. A glittering lightning
- * bolt pulses in the middle, a neon grid floor runs off into the distance, and silver and pink glitter falls
- * through the spotlights. Every so often the whole stage flashes on the beat.
+ * The david bowie skin: an empty stage before the show, an homage drawn from scratch (no likeness, photos or lyrics).
+ * A great mirror ball hangs in front of deep plum velvet and turns slowly, sending soft flecks of light across the
+ * folds. Beside it one slim bolt of lightning burns in rose and blue, and the black lacquer floor mirrors them both.
  */
 
-import { rng, TAU, glow, wrap } from './scene-kit.js';
+import { rng, TAU, lerp, clamp, haze, linear, vignette } from './scene-kit.js';
 
 /** What the studio on mymatrix.fun shows for this skin, and the look it sets in one click. */
 export const skin = {
     order: 140,
     label: 'david bowie',
     wallpaper: 'disco ball and lightning',
-    font: 'modern',
+    font: 'geometric',
     palette: { bg: '#0A0012', bg2: '#2A0538', surface: '#12001C', text: '#FBEAF6', accent: '#FF2EA0', accent2: '#C9C9E0' },
 };
 
-const PINK = '255, 60, 170';
-const MAGENTA = '200, 40, 255';
-const SILVER = '235, 235, 250';
-const BEAT = 64;
+// The bolt in a box 1 wide and 2.2 tall, and the ridge that splits it into two colors.
+const BOLT = [[0.66, 0], [0.1, 1.2], [0.46, 1.12], [0.22, 2.2], [0.94, 0.86], [0.55, 0.95], [0.98, 0.06]];
 
-// The lightning bolt, centered on (0, 0), `s` tall.
-function boltPath(ctx, s) {
-    const w = s * 0.5;
+function drawBolt(ctx, x, y, size, frame) {
+    const path = () => {
+        ctx.beginPath();
+        for (const [px, py] of BOLT) ctx.lineTo(x + (px - 0.54) * size, y + (py - 1.1) * size);
+        ctx.closePath();
+    };
+    const pulse = 0.85 + 0.15 * Math.sin(frame * 0.02);
+    haze(ctx, x, y, size * 1.7, size * 1.9, '255, 46, 140', 0.3 * pulse);
+    path();
+    ctx.fillStyle = linear(ctx, x - size * 0.4, y - size, x + size * 0.35, y + size, [[0, '#FFB199'], [0.3, '#FF4F6E'], [0.62, '#E01E72'], [1, '#8E1466']]);
+    ctx.fill();
+    ctx.save();
+    path();
+    ctx.clip();
+    // the blue side, laid along the bolt's right edge
+    ctx.fillStyle = linear(ctx, x, y - size, x, y + size, [[0, '#8FD6FF'], [0.5, '#3E86E8'], [1, '#2B3FA8']]);
     ctx.beginPath();
-    ctx.moveTo(w * 0.1, -s / 2);
-    ctx.lineTo(-w * 0.45, s * 0.06);
-    ctx.lineTo(-w * 0.02, s * 0.06);
-    ctx.lineTo(-w * 0.2, s / 2);
-    ctx.lineTo(w * 0.45, -s * 0.1);
-    ctx.lineTo(w * 0.02, -s * 0.1);
-    ctx.lineTo(w * 0.28, -s / 2);
-    ctx.closePath();
+    for (const [px, py] of [[0.84, 0], [0.42, 0.98], [0.72, 0.9], [0.22, 2.2], [1.1, 0.9], [1.1, 0]]) ctx.lineTo(x + (px - 0.54) * size, y + (py - 1.1) * size);
+    ctx.fill();
+    // a slow gleam slides down it
+    const gleam = y + (((frame * 0.004) % 3.4) - 1.7) * size;
+    haze(ctx, x, gleam, size * 1.2, size * 0.34, '255, 255, 255', 0.5);
+    ctx.restore();
+    path();
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(255, 238, 240, 0.85)';
+    ctx.lineWidth = Math.max(0.8, size * 0.009);
+    ctx.stroke();
 }
 
 export default {
     create({ width, height }) {
-        const random = rng(1986);
-        const portrait = height > width;
-        const ballX = width / 2;
-        const ballY = height * 0.14;
-        const ballR = Math.min(width, height) * (portrait ? 0.12 : 0.08);
-        const horizon = height * 0.68;
-        const boltS = Math.min(height * 0.42, width * (portrait ? 0.6 : 0.3));
-        const beams = Array.from({ length: 8 }, (_, i) => ({ phase: (i / 8) * TAU, speed: 0.004 + random() * 0.006, color: [PINK, MAGENTA, SILVER][i % 3] }));
-        const flecks = Array.from({ length: 70 }, () => ({ a: random() * TAU, r: 0.2 + random() * 0.8, speed: 0.002 + random() * 0.004, size: 1 + random() * 2.5 }));
-        const glitter = Array.from({ length: 140 }, () => ({
-            x: random() * width,
-            y: random() * height,
-            speed: 0.3 + random() * 1.1,
-            size: 1 + random() * 2.2,
-            phase: random() * TAU,
-            color: random() < 0.5 ? SILVER : PINK,
-        }));
-        const sparkles = Array.from({ length: 50 }, () => ({ u: random() - 0.5, v: random() - 0.5, phase: random() * TAU }));
+        const random = rng(1972);
+        const s = clamp(Math.min(width / 1200, height / 900), 0.5, 1.7);
+        const phone = width < 600;
+        const floor = height * 0.8;
+        const ball = { x: width * (phone ? 0.62 : 0.64), y: height * (phone ? 0.32 : 0.37), r: Math.min(height * 0.205, width * 0.27) };
+        const bolt = { x: width * (phone ? 0.27 : 0.285), y: height * (phone ? 0.6 : 0.47), size: Math.min(height * 0.225, width * 0.3) };
+        // velvet: folds of uneven width, each a soft swell of light
+        const folds = [];
+        for (let x = -40; x < width + 40;) {
+            const w = (46 + random() * 64) * s;
+            folds.push({ x, w, lit: 0.5 + random() * 0.5, phase: random() * TAU });
+            x += w;
+        }
+        // mirrors: rings of tiles around the ball
+        const tiles = [];
+        const rings = 25;
+        for (let i = 0; i < rings; i += 1) {
+            const lat = lerp(-Math.PI / 2, Math.PI / 2, (i + 0.5) / rings);
+            const count = Math.max(4, Math.round(52 * Math.cos(lat)));
+            for (let k = 0; k < count; k += 1) tiles.push({ lat, lon: (k / count) * TAU, half: Math.PI / count, tone: random(), phase: random() * TAU });
+        }
+        const flecks = Array.from({ length: 95 }, () => ({ a: random() * TAU, lift: random() * 1.9 - 0.75, size: 0.6 + random(), tint: random() }));
+
+        const drawBall = (ctx, frame, plain) => {
+            const { x, y, r } = ball;
+            const turn = frame * 0.0022;
+            ctx.fillStyle = '#1A0820';
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, TAU);
+            ctx.fill();
+            const dLat = Math.PI / rings / 2;
+            for (const t of tiles) {
+                const lon = ((t.lon + turn) % TAU + TAU) % TAU;
+                if (lon > Math.PI) continue;
+                const facing = Math.sin(lon) * Math.cos(t.lat);
+                if (facing < 0.03) continue;
+                // key light from the upper left, a rose one from the right, sparkle where they line up
+                const [nx, ny] = [-Math.cos(lon) * Math.cos(t.lat), Math.sin(t.lat)];
+                const key = Math.max(0, -nx * 0.55 - ny * 0.6 + facing * 0.58);
+                const rose = Math.max(0, nx * 0.85 + ny * 0.3 + facing * 0.1);
+                const spark = Math.max(0, Math.sin(lon * 7 + t.phase + t.lat * 5)) ** 14;
+                const v = clamp(key ** 1.7 * (0.55 + t.tone * 0.55) + spark * 0.55, 0, 1);
+                const red = 44 + v * 211 + rose * 120 * t.tone;
+                const green = 24 + v * 220;
+                const blue = 58 + v * 194 + rose * 66 * t.tone;
+                ctx.fillStyle = `rgb(${Math.min(255, red) | 0}, ${Math.min(255, green) | 0}, ${Math.min(255, blue) | 0})`;
+                const gap = 0.9;
+                const [y0, y1] = [y + Math.sin(t.lat - dLat * gap) * r, y + Math.sin(t.lat + dLat * gap) * r];
+                const [c0, c1] = [Math.cos(t.lat - dLat * gap) * r, Math.cos(t.lat + dLat * gap) * r];
+                const [l0, l1] = [Math.cos(clamp(lon - t.half * gap, 0, Math.PI)), Math.cos(clamp(lon + t.half * gap, 0, Math.PI))];
+                ctx.beginPath();
+                ctx.moveTo(x - l0 * c0, y0);
+                ctx.lineTo(x - l1 * c0, y0);
+                ctx.lineTo(x - l1 * c1, y1);
+                ctx.lineTo(x - l0 * c1, y1);
+                ctx.fill();
+                if (!plain && spark > 0.86 && v > 0.8) {
+                    const [sx, sy] = [x + nx * r, y + ny * r];
+                    const long = r * 0.13 * (spark - 0.8) * 5;
+                    haze(ctx, sx, sy, long, long, '255, 250, 255', 0.8);
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+                    ctx.fillRect(sx - long, sy - 0.5, long * 2, 1);
+                    ctx.fillRect(sx - 0.5, sy - long, 1, long * 2);
+                }
+            }
+            const shade = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.2, x, y, r);
+            shade.addColorStop(0, 'rgba(16, 2, 26, 0)');
+            shade.addColorStop(0.7, 'rgba(16, 2, 26, 0.08)');
+            shade.addColorStop(1, 'rgba(16, 2, 26, 0.7)');
+            ctx.fillStyle = shade;
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, TAU);
+            ctx.fill();
+        };
 
         return {
             draw(ctx, frame) {
-                const beat = frame % BEAT;
-                const flash = beat < 6 ? 1 - beat / 6 : 0;
-                // the stage: deep purple to black, a pink haze in the middle
-                const back = ctx.createLinearGradient(0, 0, 0, height);
-                back.addColorStop(0, '#0A0012');
-                back.addColorStop(0.6, '#2A0538');
-                back.addColorStop(1, '#07000C');
-                ctx.fillStyle = back;
-                ctx.fillRect(0, 0, width, height);
-                glow(ctx, width / 2, horizon, Math.max(width, height) * 0.6, PINK, 0.22 + flash * 0.25);
-
-                // beams from the ball, sweeping
-                ctx.save();
-                ctx.globalCompositeOperation = 'lighter';
-                for (const beam of beams) {
-                    const a = Math.PI / 2 + Math.sin(frame * beam.speed + beam.phase) * 1.1;
-                    const len = Math.hypot(width, height);
-                    const spread = 0.05;
-                    const g = ctx.createLinearGradient(ballX, ballY, ballX + Math.cos(a) * len, ballY + Math.sin(a) * len);
-                    g.addColorStop(0, `rgba(${beam.color}, ${0.28 + flash * 0.2})`);
-                    g.addColorStop(1, `rgba(${beam.color}, 0)`);
-                    ctx.fillStyle = g;
-                    ctx.beginPath();
-                    ctx.moveTo(ballX, ballY);
-                    ctx.lineTo(ballX + Math.cos(a - spread) * len, ballY + Math.sin(a - spread) * len);
-                    ctx.lineTo(ballX + Math.cos(a + spread) * len, ballY + Math.sin(a + spread) * len);
-                    ctx.closePath();
-                    ctx.fill();
+                ctx.fillStyle = '#16021E';
+                ctx.fillRect(0, 0, width, floor);
+                for (const f of folds) {
+                    const x = f.x + Math.sin(frame * 0.004 + f.phase) * 3 * s;
+                    const a = 0.75 * f.lit;
+                    ctx.fillStyle = linear(ctx, x, 0, x + f.w, 0, [[0, 'rgba(10, 0, 16, 0.6)'], [0.3, `rgba(122, 16, 92, ${a * 0.7})`],
+                        [0.52, `rgba(176, 30, 118, ${a})`], [0.72, `rgba(92, 10, 78, ${a * 0.7})`], [1, 'rgba(10, 0, 16, 0.6)']]);
+                    ctx.fillRect(x, 0, f.w + 1, floor);
                 }
-                // flecks of light the ball throws around the room
+                ctx.fillStyle = linear(ctx, 0, 0, 0, floor, [[0, 'rgba(10, 0, 18, 0.88)'], [0.45, 'rgba(10, 0, 18, 0.42)'], [0.8, 'rgba(10, 0, 18, 0.5)'],
+                    [1, 'rgba(10, 0, 18, 0.92)']]);
+                ctx.fillRect(0, 0, width, floor);
+                haze(ctx, ball.x, ball.y, ball.r * 3.4, ball.r * 3, '255, 120, 200', 0.26);
+
+                // flecks of light sweeping over the velvet, stretched toward the edges
                 for (const f of flecks) {
-                    const a = f.a + frame * f.speed;
-                    const x = ballX + Math.cos(a) * f.r * width * 0.6;
-                    const y = ballY + height * 0.3 + Math.sin(a) * f.r * height * 0.35;
-                    ctx.fillStyle = `rgba(${SILVER}, ${0.35 + 0.35 * Math.sin(frame * 0.1 + f.a * 5)})`;
-                    ctx.fillRect(x, y, f.size, f.size);
+                    const a = f.a + frame * 0.0022;
+                    const c = Math.cos(a);
+                    if (Math.sin(a) < -0.15) continue;
+                    const reach = 1 / Math.max(0.3, Math.sin(a) + 0.35);
+                    const x = ball.x - c * reach * width * 0.36;
+                    const y = ball.y + f.lift * height * 0.34 * (0.7 + reach * 0.3);
+                    if (y > floor || x < -30 || x > width + 30) continue;
+                    const color = f.tint < 0.55 ? '255, 224, 244' : f.tint < 0.85 ? '255, 126, 190' : '150, 196, 255';
+                    const r = 11 * s * f.size;
+                    haze(ctx, x, y, r * (0.9 + reach * 0.45), r, color, 0.5);
                 }
-                ctx.restore();
 
-                // the neon floor, its lines running to the horizon and scrolling toward us
-                ctx.fillStyle = '#0B0014';
-                ctx.fillRect(0, horizon, width, height - horizon);
-                ctx.strokeStyle = `rgba(${PINK}, ${0.5 + flash * 0.4})`;
-                ctx.lineWidth = 1.5;
-                ctx.beginPath();
-                for (let i = -12; i <= 12; i += 1) {
-                    ctx.moveTo(width / 2 + i * width * 0.02, horizon);
-                    ctx.lineTo(width / 2 + i * width * 0.16, height);
-                }
-                for (let i = 0; i < 10; i += 1) {
-                    const t = ((i + (frame * 0.02) % 1) / 10) ** 2;
-                    const y = horizon + t * (height - horizon);
-                    ctx.moveTo(0, y);
-                    ctx.lineTo(width, y);
-                }
-                ctx.stroke();
+                // the wire it hangs on, then the ball
+                ctx.fillStyle = 'rgba(214, 196, 224, 0.55)';
+                ctx.fillRect(ball.x - 0.7, 0, 1.4, ball.y - ball.r);
+                ctx.fillStyle = '#8E7C9E';
+                ctx.fillRect(ball.x - ball.r * 0.075, ball.y - ball.r * 1.045, ball.r * 0.15, ball.r * 0.07);
+                drawBall(ctx, frame, false);
+                drawBolt(ctx, bolt.x, bolt.y, bolt.size, frame);
 
-                // the disco ball: a sphere of mirror tiles, turning
-                ctx.strokeStyle = 'rgba(200, 200, 220, 0.5)';
-                ctx.lineWidth = 1;
-                ctx.beginPath();
-                ctx.moveTo(ballX, 0);
-                ctx.lineTo(ballX, ballY - ballR);
-                ctx.stroke();
-                glow(ctx, ballX, ballY, ballR * 2.2, SILVER, 0.3 + flash * 0.3);
+                // black lacquer: both of them again, upside down and dim
                 ctx.save();
                 ctx.beginPath();
-                ctx.arc(ballX, ballY, ballR, 0, TAU);
+                ctx.rect(0, floor, width, height - floor);
                 ctx.clip();
-                ctx.fillStyle = '#3A3550';
-                ctx.fillRect(ballX - ballR, ballY - ballR, ballR * 2, ballR * 2);
-                const rows = 10;
-                const turn = frame * 0.01;
-                for (let r = 0; r < rows; r += 1) {
-                    const lat0 = -Math.PI / 2 + (r / rows) * Math.PI;
-                    const lat1 = -Math.PI / 2 + ((r + 1) / rows) * Math.PI;
-                    const y0 = ballY + Math.sin(lat0) * ballR;
-                    const y1 = ballY + Math.sin(lat1) * ballR;
-                    const ring = Math.cos((lat0 + lat1) / 2);
-                    const cols = Math.max(4, Math.round(16 * ring));
-                    for (let c = 0; c < cols; c += 1) {
-                        const lon = (c / cols) * TAU + turn;
-                        const lon1 = lon + TAU / cols;
-                        if (Math.cos(lon) < 0 && Math.cos(lon1) < 0) continue;
-                        const x0 = ballX + Math.sin(Math.max(-Math.PI / 2, Math.min(Math.PI / 2, ((lon + Math.PI) % TAU) - Math.PI))) * ballR * ring;
-                        const x1 = ballX + Math.sin(Math.max(-Math.PI / 2, Math.min(Math.PI / 2, ((lon1 + Math.PI) % TAU) - Math.PI))) * ballR * ring;
-                        const shine = 0.35 + 0.65 * Math.abs(Math.sin(lon * 3 + r + frame * 0.05));
-                        ctx.fillStyle = `rgba(${(r + c) % 5 === 0 ? PINK : SILVER}, ${shine})`;
-                        ctx.fillRect(Math.min(x0, x1) + 0.5, y0 + 0.5, Math.abs(x1 - x0) - 1, y1 - y0 - 1);
-                    }
-                }
-                ctx.restore();
-
-                // the bolt, pulsing on the beat, with glitter sparkling on it
-                const pulse = 1 + 0.05 * flash;
-                const bx = width / 2;
-                const by = height * (portrait ? 0.48 : 0.45);
+                ctx.fillStyle = '#0C0114';
+                ctx.fillRect(0, floor, width, height - floor);
                 ctx.save();
-                ctx.translate(bx, by);
-                ctx.scale(pulse, pulse);
-                ctx.rotate(-0.12);
-                glow(ctx, 0, 0, boltS * 0.8, PINK, 0.35 + flash * 0.3);
-                boltPath(ctx, boltS);
-                const fill = ctx.createLinearGradient(-boltS * 0.3, -boltS / 2, boltS * 0.3, boltS / 2);
-                fill.addColorStop(0, '#FF8AD0');
-                fill.addColorStop(0.5, '#FF2EA0');
-                fill.addColorStop(1, '#9B1CFF');
-                ctx.fillStyle = fill;
-                ctx.fill();
-                ctx.strokeStyle = `rgba(${SILVER}, 0.85)`;
-                ctx.lineWidth = Math.max(2, boltS * 0.012);
-                ctx.stroke();
-                ctx.clip();
-                for (const s of sparkles) {
-                    const a = 0.5 + 0.5 * Math.sin(frame * 0.15 + s.phase);
-                    ctx.fillStyle = `rgba(255, 255, 255, ${a})`;
-                    ctx.fillRect(s.u * boltS * 0.5, s.v * boltS, 2, 2);
-                }
+                ctx.translate(0, floor + ball.y * 0.3 + ball.r * 0.62);
+                ctx.scale(1, -0.3);
+                ctx.globalAlpha = 0.5;
+                drawBall(ctx, frame, true);
                 ctx.restore();
-
-                // glitter falling, catching the light
-                for (const g of glitter) {
-                    const y = wrap(g.y + frame * g.speed, height, 10);
-                    const a = 0.3 + 0.7 * Math.abs(Math.sin(frame * 0.08 + g.phase));
-                    ctx.fillStyle = `rgba(${g.color}, ${a})`;
-                    ctx.fillRect(g.x + Math.sin(frame * 0.03 + g.phase) * 6, y, g.size, g.size);
-                }
-                if (flash) {
-                    ctx.fillStyle = `rgba(255, 120, 200, ${flash * 0.08})`;
-                    ctx.fillRect(0, 0, width, height);
-                }
+                ctx.save();
+                ctx.translate(0, floor + (bolt.y + bolt.size * 1.1) * 0.34 + 8 * s);
+                ctx.scale(1, -0.34);
+                ctx.globalAlpha = 0.5;
+                drawBolt(ctx, bolt.x, bolt.y, bolt.size, frame);
+                ctx.restore();
+                ctx.fillStyle = linear(ctx, 0, floor, 0, height, [[0, 'rgba(12, 1, 20, 0.1)'], [0.7, 'rgba(12, 1, 20, 0.72)'], [1, 'rgba(10, 0, 16, 0.95)']]);
+                ctx.fillRect(0, floor, width, height - floor);
+                ctx.restore();
+                haze(ctx, width / 2, floor, width * 0.6, 14 * s, '255, 110, 180', 0.3);
+                vignette(ctx, width, height, '6, 0, 12', 0.55);
             },
         };
     },

@@ -20,7 +20,7 @@ skins/<id>.js        one skin each; the file name is the id
 skins/scene-kit.js   helpers every skin may import. Existing functions must keep behaving exactly as they do
 learn/0N-*.js        six commented lessons, checked and previewed like skins, never shipped to mymatrix
 template/my-skin.js  what `npm run new` copies
-tools/check.mjs      the checker. FONTS and TAKEN mirror mymatrix's config; REVIEWED holds the one exception
+tools/check.mjs      the checker. FONTS and TAKEN mirror mymatrix's config; REVIEWED is for exceptions, none today
 tools/safety.mjs     the safety scan. mymatrix keeps a copy: change both together
 tools/new.mjs, tools/serve.mjs, preview.html
 ```

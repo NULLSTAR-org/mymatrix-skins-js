@@ -21,8 +21,7 @@ The safety scan ([`tools/safety.mjs`](tools/safety.mjs)) refuses a skin that use
 - **the clock or unseeded randomness:** `Date`, `performance`, `Math.random` (not dangerous, but the picture must
   be the same everywhere)
 
-One older skin, `san-francisco`, has a reviewed exception: it makes a spare canvas for its fog. New skins can't get
-one.
+No skin has an exception: every one here passes the scan as it is.
 
 ## How a skin is checked
 

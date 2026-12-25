@@ -19,15 +19,13 @@ const LEARN_DIR = join(root, 'learn');
 
 /**
  * Skins a maintainer has read and allowed one thing the scan refuses, each with the reason. Keep this short:
- * nothing new goes here. san-francisco paints its fog once on a spare canvas it makes from the page, to stay
- * fast; it should move to a canvas mymatrix hands over instead, and then leave this list.
+ * nothing new goes here. Empty today: every skin passes the scan as it is. An entry looks like
+ * 'my-skin': { allow: ['words of the problem'], why: 'the reason' }.
  */
-export const REVIEWED = Object.freeze({
-    'san-francisco': { allow: ['createElement', 'getContext', 'ownerDocument', 'drawImage', 'longer than'], why: 'a spare canvas for its fog, made from the page (to be replaced)' },
-});
+export const REVIEWED = Object.freeze({});
 
 /** The fonts mymatrix.fun offers (kept in step with the site by its maintainers). */
-export const FONTS = Object.freeze(['nunito', 'mono', 'pixel', 'serif', 'modern', 'hand']);
+export const FONTS = Object.freeze(['nunito', 'mono', 'pixel', 'serif', 'modern', 'geometric', 'hand']);
 /** Built-in palette and wallpaper ids on mymatrix.fun: a skin may not take one as its id. */
 export const TAKEN = Object.freeze([
     'nullstar', 'blossom', 'meadow', 'moon', 'ember', 'sorbet', 'paper', 'sky', 'lagoon', 'pluto', 'lemon', 'midnight',
